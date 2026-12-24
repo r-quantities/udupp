@@ -1,7 +1,7 @@
 // Compares the speed of udu++ with udunits2.
 //
-// Usage: bench [file.md]. The tables are written to the standard output or, if
-// there is a file, between these two lines of it:
+// Usage: udupp_bench [file.md]. The tables are written to the standard output
+// or, if there is a file, between these two lines of it:
 //
 //     <!-- benchmark: begin -->
 //     <!-- benchmark: end -->

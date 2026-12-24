@@ -30,9 +30,16 @@ jobs:
         with:
           # The commit that was tested
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y doxygen
+      # That of Ubuntu is older, and the menu would be different
+      - name: Install Doxygen
+        env:
+          VERSION: 1.18.0
+        run: |
+          url=https://github.com/doxygen/doxygen/releases/download
+          mkdir "$RUNNER_TEMP/doxygen"
+          curl -sSfL "$url/Release_${VERSION//./_}/doxygen-$VERSION.linux.bin.tar.gz" |
+            tar -xz -C "$RUNNER_TEMP/doxygen" --strip-components=1
+          echo "$RUNNER_TEMP/doxygen/bin" >> "$GITHUB_PATH"
       - run: cmake -S . -B build
       - run: cmake --build build --target docs
       - uses: actions/upload-pages-artifact@v5

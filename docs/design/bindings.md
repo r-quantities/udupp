@@ -1,4 +1,4 @@
-# Design: bindings
+# Bindings
 
 The first client of udu++ is the R package `units`, which replaced udunits2 with it. This is what may be useful for other bindings; the changes for users of the package are in its own documentation.
 

@@ -1,10 +1,10 @@
 # Run with: cmake --build build --target docs
 PROJECT_NAME           = udu++
 PROJECT_NUMBER         = @PROJECT_VERSION@
-PROJECT_BRIEF          = "Units of measurement at run time, in C++17"
+PROJECT_BRIEF          = "Measurement Units in C++"
 OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@/docs
 
-# In the order of the index
+# In the order of the menu. Pages with @subpage are below another one
 INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/README.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/guide.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/grammar.md \
@@ -14,6 +14,7 @@ INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/README.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/performance.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/data/DIFFERENCES.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/index.md \
+                         @CMAKE_CURRENT_SOURCE_DIR@/docs/design/process.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/decisions.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/motivation.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/other-libraries.md \
@@ -47,15 +48,23 @@ WARN_AS_ERROR          = FAIL_ON_WARNINGS
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
 GENERATE_TREEVIEW      = YES
+# The sections of a page are in the tree
+PAGE_OUTLINE_PANEL     = NO
+# There is a single header
+SHOW_FILES             = NO
+ALPHABETICAL_INDEX     = NO
 
 # docs/theme needs these values. It follows the light or dark mode of the system
 HTML_COLORSTYLE        = LIGHT
 DISABLE_INDEX          = NO
 FULL_SIDEBAR           = NO
 HTML_EXTRA_STYLESHEET  = @CMAKE_CURRENT_SOURCE_DIR@/docs/theme/doxygen-awesome.css \
-                         @CMAKE_CURRENT_SOURCE_DIR@/docs/theme/doxygen-awesome-sidebar-only.css
-# Linked from README.md
-HTML_EXTRA_FILES       = @CMAKE_CURRENT_SOURCE_DIR@/LICENSE \
+                         @CMAKE_CURRENT_SOURCE_DIR@/docs/theme/doxygen-awesome-sidebar-only.css \
+                         @CMAKE_CURRENT_SOURCE_DIR@/docs/menu.css
+HTML_FOOTER            = @CMAKE_CURRENT_SOURCE_DIR@/docs/footer.html
+# The first one, from the footer. The others are linked from README.md
+HTML_EXTRA_FILES       = @CMAKE_CURRENT_SOURCE_DIR@/docs/menu.js \
+                         @CMAKE_CURRENT_SOURCE_DIR@/LICENSE \
                          @CMAKE_CURRENT_SOURCE_DIR@/COPYRIGHT
 
 HAVE_DOT               = NO

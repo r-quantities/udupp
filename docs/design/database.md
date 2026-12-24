@@ -1,4 +1,4 @@
-# Design: database
+# Database
 
 The format is described in its [reference](../database.md). This document explains why it is so.
 

@@ -1,6 +1,9 @@
-# udu++
+# udu++: Measurement Units in C++
+<!--! @mainpage Overview -->
 
-Units of measurement at run time, in C++17. A replacement for UDUNITS-2.
+udu++ is a C++17 library, with a command-line program, that reads units of measurement from text, operates with them and converts values between them. Units are defined at run time, in a database that programs can extend, so they can come from a file or from a user.
+
+It is a modern replacement for [UDUNITS-2](https://github.com/Unidata/UDUNITS-2), whose units and definitions it keeps. That library reads some texts as something else without a warning (`m^2.5` is 5 m²) and forgets how units were written. udu++ follows a strict grammar, where a text means what it says or is an error, keeps `km/h` as `km/h`, and does exact arithmetic with the definitions. Existing programs can use it too, through the same C interface.
 
 ```cpp
 #include <udu/udu.hpp>
@@ -27,7 +30,7 @@ $ udu -H "20 degC" -W degF
 
 ## Documentation
 
-At <https://r-quantities.github.io/udupp/>, with these pages and the reference of the interface:
+At <https://r-quantities.github.io/udupp/>, with the reference of the interface and these pages:
 
 - [Guide](docs/guide.md): the library by example
 - [Grammar](docs/grammar.md): how the text of a unit is read
@@ -37,23 +40,48 @@ At <https://r-quantities.github.io/udupp/>, with these pages and the reference o
 - [Performance](docs/performance.md): comparison with udunits2
 - [Design](docs/design/index.md): what was decided, and why
 
-The reference comes from the comments in [udu.hpp](include/udu/udu.hpp). To generate it all with [Doxygen](https://www.doxygen.nl):
-
-```
-cmake --build build --target docs    # in build/docs/html
-```
-
 ## Building
 
+A compiler of C++17 and [CMake](https://cmake.org) 3.16 or later are needed (3.20 for the command that runs the tests). Python 3 is optional, to test the examples of the documentation.
+
 ```
-cmake -S . -B build && cmake --build build && ctest --test-dir build
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build
 ```
 
-`cmake --install build` installs the library, its header, the program and the database. In another project, `find_package(udupp)` defines the target `udupp::udupp`.
+The program is `build/udu`. To install it with the library, its header and the database:
 
-Each file of `tests/unit` is a test of CTest with its name: `ctest -R dates` or `udupp_tests dates` run only that one.
+```
+cmake --install build --prefix /opt/udupp
+```
 
-Options: `UDUPP_UDUNITS2` (a [replacement](docs/udunits2.md) of the library of UDUNITS-2), `UDUPP_WARNINGS`, `UDUPP_SANITIZE=address,undefined` (or `thread`), `UDUPP_FUZZ` (Clang) and `UDUPP_BENCH` (needs udunits2).
+Another project can then use the library with CMake. If the prefix is not a standard one, it goes in `CMAKE_PREFIX_PATH`:
+
+```
+find_package(udupp REQUIRED)
+target_link_libraries(program PRIVATE udupp::udupp)
+```
+
+### Options
+
+They are given to the first command, for example `cmake -S . -B build -DUDUPP_WARNINGS=ON`:
+
+| Option | Effect |
+|---|---|
+| `UDUPP_UDUNITS2=ON` | Builds a [replacement](docs/udunits2.md) of the library of UDUNITS-2 too |
+| `UDUPP_WARNINGS=ON` | Strict warnings |
+| `UDUPP_SANITIZE=address,undefined` | Sanitizers, also `thread` |
+| `UDUPP_FUZZ=ON` | Builds the fuzzer, `build/fuzz_parse`. Needs Clang |
+| `UDUPP_BENCH=ON` | Adds the target `benchmark`, which [measures the speed](docs/performance.md#measuring-again). Needs udunits2 |
+
+### Documentation pages
+
+With [Doxygen](https://www.doxygen.nl) 1.18 or later installed before the first command, there is a target that generates the pages of the web in `build/docs/html`. The reference comes from the comments in [udu.hpp](include/udu/udu.hpp).
+
+```
+cmake --build build --target docs
+```
 
 ## Source
 
@@ -73,6 +101,14 @@ Options: `UDUPP_UDUNITS2` (a [replacement](docs/udunits2.md) of the library of U
 | `tests/compat` | Tests of `compat`: `testUnits.c`, of UDUNITS-2 itself, which needs CUnit, and `udunits2.c`, for the rest, which is also run with the original library if it is installed |
 | `tests` | Tests of the program and of the examples in the documentation, and a fuzzer |
 | `bench/bench.cpp` | Comparison of [speed](docs/performance.md); needs udunits2 |
+
+## Development
+
+Each file of `tests/unit` is a test with its name. To run only that of `dates.cpp`:
+
+```
+ctest --test-dir build -R dates
+```
 
 The code follows the Google style with 4 spaces of indentation and at most 80 columns, and the body of `if`, `for` and `while` is always on its own line. `clang-format -i` with the `.clang-format` of this directory applies it.
 

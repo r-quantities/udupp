@@ -1,4 +1,4 @@
-# Design: why a new library
+# Why a new library
 
 udunits2 was studied in its version 2.2.28 and in its development branch (38bd5bd), and the R package `units`, one of its users, in the version before the change (5d548c8). Inputs marked as checked were run through both versions of udunits2.
 

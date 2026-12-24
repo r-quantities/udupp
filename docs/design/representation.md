@@ -1,4 +1,4 @@
-# Design: representation
+# Representation
 
 The figures come from evaluating the database of udunits2 with exact arithmetic, and from a prototype in C++ (i7-1260P, `-O2`). Logarithmic definitions (8 of 269) were left out of the scale statistics.
 

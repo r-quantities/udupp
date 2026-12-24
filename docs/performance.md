@@ -53,7 +53,7 @@ The arrays have 10,000 elements and fit in the cache of a core. With larger ones
 
 ## Measuring again
 
-The tables are written by `bench/bench.cpp`, which needs udunits2. They are part of the repository, and generating the documentation does not measure anything.
+The tables are in the repository, in `docs/performance.md`, and generating the documentation does not measure anything. These commands do it, and write the new tables in that file. They need udunits2 and its headers.
 
 ```
 cmake -S . -B build -DUDUPP_BENCH=ON -DUDUNITS2_VERSION=2.2.28

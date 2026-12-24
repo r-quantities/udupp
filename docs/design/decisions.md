@@ -1,4 +1,4 @@
-# Design: decisions
+# Decisions
 
 Fixed by the brief: C++17, written from scratch, arbitrary units at run time backed by a database, an equivalent command-line tool, and an interface of similar scope that does not copy that of udunits2.
 

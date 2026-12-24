@@ -1,12 +1,14 @@
 # Replacing udunits2
 
-udu++ can take the place of the library of UDUNITS-2. With the option `UDUPP_UDUNITS2`, it also builds a `libudunits2` with the same functions, over udu++, and its headers `udunits2.h` and `converter.h`:
+udu++ can take the place of the library of UDUNITS-2. With the option `UDUPP_UDUNITS2`, it is [built](../README.md#building) with a layer that has the same functions: a `libudunits2`, and its headers `udunits2.h` and `converter.h`.
 
 ```
 cmake -S . -B build -DUDUPP_UDUNITS2=ON -DCMAKE_INSTALL_PREFIX=/opt/udupp
 cmake --build build && ctest --test-dir build
 cmake --install build
 ```
+
+The prefix is given to the first command because the library remembers where its database is installed.
 
 The name of the library and its binary interface are those of the original one, so existing programs do not need to be compiled again:
 
@@ -16,7 +18,7 @@ LD_LIBRARY_PATH=/opt/udupp/lib64 program    # or lib
 
 The option is off by default, because an installation in the same prefix as UDUNITS-2 overwrites it. On Windows it needs MinGW-w64, because the headers of UDUNITS-2 redefine `snprintf` with Visual Studio. New programs should use the [C++ interface](guide.md).
 
-It follows version 2.2.28, whose headers it uses without changes, and passes all the tests of that version (`testUnits.c`). They are run with `ctest` if [CUnit](https://cunit.sourceforge.net) is installed. The interface of version 1, `udunits.h`, is not available.
+It follows version 2.2.28, whose headers it uses without changes, and passes all the tests of that version (`testUnits.c`). They are run with `ctest` if [CUnit](https://cunit.sourceforge.net) is installed before the first command, except on Windows. The interface of version 1, `udunits.h`, is not available.
 
 ## Database
 

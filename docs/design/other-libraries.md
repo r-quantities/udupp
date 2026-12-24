@@ -1,4 +1,4 @@
-# Design: other libraries
+# Other libraries
 
 LLNL/units (commit 741d360) was read, compiled and measured, without running its tests. The others were studied through their documentation and code on GitHub, without compiling them.
 

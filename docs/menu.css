@@ -1,0 +1,4 @@
+/* The theme hides the arrows of the menu until the mouse is over them */
+html {
+    --side-nav-arrow-opacity: 0.5;
+}

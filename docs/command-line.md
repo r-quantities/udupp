@@ -1,6 +1,6 @@
 # Command line
 
-`udu` converts between units, in the manner of `udunits2`.
+`udu` converts between units, in the manner of `udunits2`. It is [built and installed](../README.md#building) with the library.
 
 ```
 $ udu -H "20 degC" -W degF
@@ -25,7 +25,8 @@ Without `-H` or `-W`, it asks for them, or reads them from the standard input.
 | `-S` | Read strictly from left to right: `m/2 s` is (m/2)·s |
 | `-U`, `-A` | Output in Unicode (`m²`) or in ASCII (`m^2`, the default) |
 | `-r` | Report the identifiers of the database with two readings |
-| `-x <file>` | Load more units on top of the database. Can be repeated |
+| `-x <file>` | Load more units on top of the database, from a [file](database.md). Can be repeated |
 | `<database>` | File used instead of the built-in database |
+| `-h` | Show the usage |
 
 The exit status is 0 if everything was converted, 1 otherwise, and 2 for a wrong usage.

@@ -1,4 +1,4 @@
-# Design: grammar
+# Grammar
 
 Code analysed: `lib/scanner.l`, `lib/parser.y`, `lib/prefix.c` and `GRAMMAR.md`, HEAD 38bd5bd. Every input quoted here was run through both 2.2.28 and HEAD (UTF-8 encoding); results are the same in both unless noted.
 
