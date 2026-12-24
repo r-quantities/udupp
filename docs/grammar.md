@@ -28,7 +28,7 @@ They have the same precedence, and are read from left to right: `J/kg K` is (J/k
 | `1/2 m` | 1/(2 m) |
 | `(1/2) m`, `0.5 m` | half a metre |
 
-With `udu::ParseOptions::strict` (`udu -S`), numbers are like any other factor, and `1/2 m` is half a metre.
+With `udu::ParseOptions::strict`, or `-S` in the [command line](command-line.md), numbers are like any other factor, and `1/2 m` is half a metre.
 
 ## Exponents
 
@@ -83,6 +83,6 @@ The code refers to these rules by their number.
 | I4 | Digits at the end of a word are an exponent, unless the whole word is a unit. A unit can only have such a name if the text before the digits is not a unit |
 | T1 | `@` takes an offset, `since` takes a date |
 | T2 | A full, existing date `YYYY-MM-DD`, with optional time and zone |
-| L1 | Logarithmic units are levels: no nesting, and products only with their difference |
 | T3 | `since` requires a time unit, not merely something convertible to one |
+| L1 | Logarithmic units are levels: no nesting, and products only with their difference |
 | U1 | Input is UTF-8; invalid bytes are an error |
