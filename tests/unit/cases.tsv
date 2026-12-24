@@ -1,0 +1,442 @@
+section	input	udunits_2_2_28	udunits_head	udupp	rule	explicit_form
+operators	kg-m	m.kg	m.kg	same		kg*m
+operators	m - s	ERROR	ERROR	same (error)	G2	
+operators	m -s	ERROR	ERROR	same (error)	G2	
+operators	m -2	-2 m	-2 m	reject	G2	
+operators	m - 2	ERROR	ERROR	same (error)	G2	
+operators	m-2	m-2	m-2	same		(m)^-2
+operators	m--2	-2 m	-2 m	reject	G1	
+operators	m+2	m2	m2	reject	G1	
+operators	+m	ERROR	ERROR	same (error)	G1	
+operators	-m	ERROR	ERROR	same (error)	G1	
+operators	m+s	ERROR	ERROR	same (error)	G1	
+operators	2-3	0.125 1	0.125 1	reject	G5	
+operators	2 3	6 1	6 1	reject	G5	
+operators	23 m	23 m	23 m	same		23*m
+operators	10-3 m	0.001 m	0.001 m	reject	G5	
+operators	10-3m	0.001 m	0.001 m	reject	G5	
+operators	10^-3 m	0.001 m	0.001 m	same		(10)^-3*m
+operators	m.2	2 m	2 m	reject	G5	
+operators	m.2 s	2 m.s	2 m.s	reject	G5	
+operators	m2.5	0.5 m2	0.5 m2	reject	G4	
+operators	m^2.5	5 m2	5 m2	changed	G4	(m)^2.5
+operators	m-2.5	0.5 m-2	0.5 m-2	reject	G4	
+operators	m 2.5	2.5 m	2.5 m	same		m*2.5
+operators	m^-0.5	5 1	5 1	changed	G4	(m)^-0.5
+operators	m/s/kg	m.kg-1.s-1	m.kg-1.s-1	same		m/s/kg
+operators	m/s kg	m.kg.s-1	m.kg.s-1	same		m/s*kg
+operators	m/s*kg	m.kg.s-1	m.kg.s-1	same		m/s*kg
+operators	m/s.kg	m.kg.s-1	m.kg.s-1	same		m/s*kg
+operators	m/s2	m.s-2	m.s-2	same		m/(s)^2
+operators	1/2 m	0.5 m	0.5 m	same		1/2*m
+operators	m^(2)	ERROR	ERROR	accept		(m)^2
+operators	m^(1/2)	ERROR	ERROR	accept	G4	(m)^(1/2)
+operators	m^1/2	0.5 m	0.5 m	same		(m)^1/2
+operators	m ^2	ERROR	ERROR	same (error)	G1	
+operators	m^ 2	ERROR	ERROR	same (error)	G4	
+operators	m**2	m2	m2	same		(m)^2
+operators	m***2	ERROR	ERROR	same (error)	G4	
+operators	m*/s	ERROR	ERROR	same (error)	G1	
+operators	m//s	ERROR	ERROR	same (error)	G1	
+operators	m * s	ERROR	ERROR	accept		m*s
+operators	m* s	ERROR	ERROR	accept		m*s
+operators	m *s	ERROR	ERROR	accept		m*s
+operators	m . s	ERROR	ERROR	accept		m*s
+operators	m. s	ERROR	ERROR	accept		m*s
+operators	()	ERROR	ERROR	same (error)	G1	
+operators	(m	ERROR	ERROR	same (error)	G1	
+operators	m)	m	ERROR	same (error)	G1	
+operators	( m )	ERROR	ERROR	accept		(m)
+operators	(m )	ERROR	ERROR	accept		(m)
+operators	( m)	ERROR	ERROR	accept		(m)
+operators	(m)(s)	m.s	m.s	same		(m)*(s)
+operators	(m)2	m2	m2	same		((m))^2
+operators	(m/s)2	m2.s-2	m2.s-2	same		((m/s))^2
+operators	(m/s)^2	m2.s-2	m2.s-2	same		((m/s))^2
+operators	(m s)-1	m-1.s-1	m-1.s-1	same		((m*s))^-1
+operators	2(m)	2 m	2 m	same		2*(m)
+operators	1/(s m)	m-1.s-1	m-1.s-1	same		1/(s*m)
+operators	1 / s	s-1	s-1	same		1/s
+operators	1 /s	s-1	s-1	same		1/s
+operators	/s	ERROR	ERROR	same (error)	G1	
+operators	m per s	m.s-1	m.s-1	same		m/s
+operators	m PER s	m.s-1	m.s-1	same		m/s
+operators	m Per s	m.s-1	m.s-1	same		m/s
+operators	per s	ERROR	ERROR	same (error)	G1	
+operators	mper s	ERROR	ERROR	same (error)		mper*s
+operators	m  per  s	m.s-1	m.s-1	same		m/s
+operators	kg per m per s	m-1.kg.s-1	m-1.kg.s-1	same		kg/m/s
+operators	m\ts	m.s	m.s	same		m*s
+operators	m\ns	ERROR	ERROR	same (error)	G1	
+operators	m s\n	m.s	m.s	same		m*s
+shift	K from 273.15	K @ 273.15	K @ 273.15	reject	T1	
+shift	K ref 273.15	K @ 273.15	K @ 273.15	reject	T1	
+shift	K after 273.15	K @ 273.15	K @ 273.15	reject	T1	
+shift	K since 273.15	K @ 273.15	K @ 273.15	reject	T1	
+shift	K@273.15	K @ 273.15	K @ 273.15	same		(K) @ 273.15
+shift	K @ -5	K @ -5	K @ -5	same		(K) @ -5
+shift	K @ 5 m	ERROR	ERROR	same (error)	T1	
+shift	K @ 273.15 @ 5	ERROR	ERROR	same (error)	T1	
+shift	(K @ 273.15) @ 5	K @ 278.15	K @ 278.15	reject	G1	
+shift	K @ 1990	K @ 1990	K @ 1990	same		(K) @ 1990
+shift	K @ 2000-01-01	ERROR	ERROR	same (error)	T1	
+shift	K @ 0	K	K	same		(K) @ 0
+shift	K @ m	ERROR	ERROR	same (error)	T1	
+shift	2 K @ 5	2 K @ 5	2 K @ 5	same		(2*K) @ 5
+shift	(K @ 273.15) m	m.K	m.K	reject	G1	
+shift	(K @ 273.15)2	K2	K2	reject	G1	
+shift	m/(K @ 273.15)	m.K-1	m.K-1	reject	G1	
+shift	2 (K @ 273.15)	2 K	2 K	reject	G1	
+shift	s @ 5	s @ 5-01-01 00:00:00.000000 UTC	s @ 5-01-01 00:00:00.000000 UTC	reject	T1	(s) @ 5
+shift	s @ 5.0	s @ 5	s @ 5	reject	T1	(s) @ 5.0
+shift	s @ 12345	s @ 12340501T000000.000000 UTC	s @ 12340501T000000.000000 UTC	reject	T1	(s) @ 12345
+shift	s @ 123456789	s @ 123456789	s @ 123456789	reject	T1	(s) @ 123456789
+shift	s from 5	s @ 5-01-01 00:00:00.000000 UTC	s @ 5-01-01 00:00:00.000000 UTC	reject	T1	
+shift	min @ 30	(60 s) @ 30-01-01 00:00:00.000000 UTC	(60 s) @ 30-01-01 00:00:00.000000 UTC	reject	T1	(min) @ 30
+log	lg(re mW)	lg(re 0.001 m2.kg.s-3)	lg(re 0.001 m2.kg.s-3)	same		lg(re mW)
+log	lg(re: 1 mW)	lg(re 0.001 m2.kg.s-3)	lg(re 0.001 m2.kg.s-3)	same		lg(re 1*mW)
+log	LG(RE 1 mW)	ERROR	ERROR	same (error)		LG(re 1*mW)
+log	LG(re 1 mW)	ERROR	ERROR	same (error)		LG(re 1*mW)
+log	lg(1 mW)	ERROR	ERROR	same (error)	G1	
+log	lg(mW)	ERROR	ERROR	same (error)	G1	
+log	lg(re1 mW)	lg(re 0.001 m2.kg.s-3)	ERROR	same (error)	G1	
+log	log2(re 1 mW)	ERROR	ERROR	same (error)	G1	
+log	lb(re 1 mW)	lb(re 0.001 m2.kg.s-3)	lb(re 0.001 m2.kg.s-3)	same		lb(re 1*mW)
+log	lg (re 1 mW)	lg(re 0.001 m2.kg.s-3)	lg(re 0.001 m2.kg.s-3)	same		lg(re 1*mW)
+log	lg(re 1 mW	ERROR	ERROR	same (error)	G1	
+log	lg(re 1 mW)2	ERROR	ERROR	same (error)	G1	
+log	lg(re 0 mW)	ERROR	ERROR	same (error)		lg(re 0*mW)
+log	lg(re -1 mW)	lg(re -0.001 m2.kg.s-3)	lg(re -0.001 m2.kg.s-3)	reject	G1	
+log	2 lg(re 1 mW)	2 lg(re 0.001 m2.kg.s-3)	2 lg(re 0.001 m2.kg.s-3)	same		2*lg(re 1*mW)
+log	lg(re 1 mW) 2	2 lg(re 0.001 m2.kg.s-3)	2 lg(re 0.001 m2.kg.s-3)	same		lg(re 1*mW)*2
+log	lg(re 1 mW)/s	ERROR	ERROR	same (error)		lg(re 1*mW)/s
+log	lg(re 1 mW) m	ERROR	ERROR	same (error)		lg(re 1*mW)*m
+log	lg(re 1 mW) rad	lg(re 0.001 m2.kg.s-3)	lg(re 0.001 m2.kg.s-3)	reject	L1	lg(re 1*mW)*rad
+log	lg(re lg(re 1 mW))	lg(re 1 lg(re 0.001 m2.kg.s-3))	lg(re 1 lg(re 0.001 m2.kg.s-3))	reject	L1	lg(re lg(re 1*mW))
+log	lg(re K @ 2)	ERROR	ERROR	same (error)	G1	
+log	lg(re 1 mW) @ 3	lg(re 0.001 m2.kg.s-3) @ 3	lg(re 0.001 m2.kg.s-3) @ 3	same		(lg(re 1*mW)) @ 3
+log	10 lg(re 1 mW) @ 3	10 lg(re 0.001 m2.kg.s-3) @ 3	10 lg(re 0.001 m2.kg.s-3) @ 3	same		(10*lg(re 1*mW)) @ 3
+log	m lg(re 1 mW)	ERROR	ERROR	same (error)		m*lg(re 1*mW)
+identifiers	meters	m	m	same		meters
+identifiers	Meters	m	m	same		Meters
+identifiers	METRES	m	m	same		METRES
+identifiers	mS	0.001 m-2.kg-1.s3.A2	0.001 m-2.kg-1.s3.A2	same		mS
+identifiers	ms	0.001 s	0.001 s	same		ms
+identifiers	MS	1000000 m-2.kg-1.s3.A2	1000000 m-2.kg-1.s3.A2	same		MS
+identifiers	Ms	1000000 s	1000000 s	same		Ms
+identifiers	Kelvins	K	K	same		Kelvins
+identifiers	feets	ERROR	ERROR	same (error)		feets
+identifiers	foots	ERROR	ERROR	same (error)		foots
+identifiers	inches	0.0254 m	0.0254 m	same		inches
+identifiers	inchs	ERROR	ERROR	same (error)		inchs
+identifiers	henrys	ERROR	ERROR	same (error)		henrys
+identifiers	henries	m2.kg.s-2.A-2	m2.kg.s-2.A-2	same		henries
+identifiers	hertzes	s-1	s-1	same		hertzes
+identifiers	siemen	ERROR	ERROR	same (error)		siemen
+identifiers	Moles	mol	mol	same		Moles
+identifiers	dam	10 m	10 m	same		dam
+identifiers	min	60 s	60 s	same		min
+identifiers	mmin	0.06 s	0.06 s	same		mmin
+identifiers	Pam	ERROR	ERROR	same (error)		Pam
+identifiers	exam	1e+18 m	1e+18 m	same		exam
+identifiers	Tm	1000000000000 m	1000000000000 m	same		Tm
+identifiers	dacm	ERROR	ERROR	same (error)		dacm
+identifiers	mum	ERROR	ERROR	same (error)		mum
+identifiers	microm	1e-06 m	1e-06 m	same		microm
+identifiers	millim	0.001 m	0.001 m	same		millim
+identifiers	megag	1000 kg	1000 kg	same		megag
+identifiers	mkg	0.001 kg	0.001 kg	same		mkg
+identifiers	kkg	1000 kg	1000 kg	same		kkg
+identifiers	nan	ERROR	ERROR	same (error)		nan
+identifiers	nan5	ERROR	HANG	same (error)		(nan)^5
+identifiers	nan2	ERROR	HANG	same (error)		(nan)^2
+identifiers	inf	ERROR	ERROR	same (error)		inf
+identifiers	inf2	ERROR	HANG	same (error)		(inf)^2
+identifiers	inf2 m	ERROR	HANG	same (error)		(inf)^2*m
+identifiers	infinity	ERROR	ERROR	same (error)		infinity
+identifiers	nanometer	1e-09 m	1e-09 m	same		nanometer
+identifiers	NaN m	ERROR	ERROR	same (error)		NaN*m
+identifiers	info	ERROR	HANG	same (error)		info
+identifiers	h	3600 s	3600 s	same		h
+identifiers	hr	3600 s	3600 s	same		hr
+identifiers	hours	3600 s	3600 s	same		hours
+identifiers	a	100 m2	100 m2	same		a
+identifiers	da	ERROR	ERROR	changed	I2	deciare
+identifiers	k	ERROR	ERROR	same (error)		k
+identifiers	kilo	ERROR	ERROR	same (error)		kilo
+identifiers	milli m	ERROR	ERROR	same (error)		milli*m
+identifiers	mcg	ERROR	ERROR	same (error)		mcg
+identifiers	bit	1	1	same		bit
+identifiers	byte	8 1	8 1	same		byte
+identifiers	MiB	ERROR	ERROR	same (error)		MiB
+identifiers	atm	101325 m-1.kg.s-2	101325 m-1.kg.s-2	same		atm
+identifiers	mmHg	133.322387415 m-1.kg.s-2	133.322387415 m-1.kg.s-2	same		mmHg
+identifiers	hpa	ERROR	ERROR	same (error)		hpa
+identifiers	KG	ERROR	ERROR	same (error)		KG
+identifiers	Kg	ERROR	ERROR	same (error)		Kg
+identifiers	kG	ERROR	ERROR	same (error)		kG
+identifiers	kw	ERROR	ERROR	same (error)		kw
+identifiers	KWH	ERROR	ERROR	same (error)		KWH
+identifiers	kwh	ERROR	ERROR	same (error)		kwh
+identifiers	kWh	ERROR	ERROR	same (error)		kWh
+identifiers	degrees_celsius	K @ 273.15	K @ 273.15	same		degrees_celsius
+identifiers	degree Celsius	0.0174532925199433 K.rad	0.0174532925199433 K.rad	same		degree*Celsius
+identifiers	degrees C	0.0174532925199433 s.A.rad	0.0174532925199433 s.A.rad	same		degrees*C
+identifiers	deg C	ERROR	ERROR	same (error)		deg*C
+identifiers	deg	ERROR	ERROR	same (error)		deg
+identifiers	°	0.0174532925199433 rad	0.0174532925199433 rad	same		°
+identifiers	° C	0.0174532925199433 s.A.rad	0.0174532925199433 s.A.rad	same		°*C
+identifiers	°F	0.555555555555556 K @ 459.67	0.555555555555556 K @ 459.67	same		°F
+identifiers	ºC	ERROR	ERROR	same (error)		ºC
+identifiers	F	m-2.kg-1.s4.A2	m-2.kg-1.s4.A2	same		F
+identifiers	C	s.A	s.A	same		C
+identifiers	m_2	ERROR	ERROR	same (error)		(m_)^2
+identifiers	m_	ERROR	ERROR	same (error)		m_
+identifiers	_m	ERROR	ERROR	same (error)		_m
+identifiers	CO2	ERROR	ERROR	same (error)		(CO)^2
+identifiers	m2s	ERROR	ERROR	same (error)		m2s
+identifiers	m2 s	m2.s	m2.s	same		(m)^2*s
+identifiers	m2s2	ERROR	ERROR	same (error)		(m2s)^2
+identifiers	m2/s2	m2.s-2	m2.s-2	same		(m)^2/(s)^2
+identifiers	kg2m	ERROR	ERROR	same (error)		kg2m
+identifiers	mol CO2	ERROR	ERROR	same (error)		mol*(CO)^2
+identifiers	%m	ERROR	ERROR	same (error)	G1	
+identifiers	m%	ERROR	ERROR	same (error)	G1	
+identifiers	'm	ERROR	ERROR	same (error)	G1	
+identifiers	kphot	10000000 m-2.cd.rad2	10000000 m-2.cd.rad2	same		
+identifiers	kph	10000000 m-2.cd.rad2	10000000 m-2.cd.rad2	same		kph
+identifiers	mph	10 m-2.cd.rad2	10 m-2.cd.rad2	same		mph
+identifiers	rpm	0.10471975511966 s-1.rad	0.10471975511966 s-1.rad	same		rpm
+identifiers	gal	0.01 m.s-2	0.01 m.s-2	same		gal
+identifiers	gallon	0.003785412 m3	0.003785412 m3	same		gallon
+identifiers	pint	0.0004731765 m3	0.0004731765 m3	same		pint
+identifiers	u	1.6605402e-27 kg	1.6605402e-27 kg	same		u
+identifiers	amu	1.6605402e-27 kg	1.6605402e-27 kg	same		amu
+identifiers	t	1000 kg	1000 kg	same		t
+identifiers	T	kg.s-2.A-1	kg.s-2.A-1	same		T
+identifiers	ton	907.18474 kg	907.18474 kg	same		ton
+identifiers	tonne	1000 kg	1000 kg	same		tonne
+identifiers	cal	4.1868 m2.kg.s-2	4.1868 m2.kg.s-2	same		cal
+identifiers	Cal	ERROR	ERROR	same (error)		Cal
+identifiers	kcal	4186.8 m2.kg.s-2	4186.8 m2.kg.s-2	same		kcal
+identifiers	bar	100000 m-1.kg.s-2	100000 m-1.kg.s-2	same		bar
+identifiers	mb	1e-31 m2	1e-31 m2	same		mb
+identifiers	barn	1e-28 m2	1e-28 m2	same		barn
+identifiers	day	86400 s	86400 s	same		day
+identifiers	d	86400 s	86400 s	same		d
+identifiers	dy	ERROR	ERROR	same (error)		dy
+identifiers	wk	ERROR	ERROR	same (error)		wk
+identifiers	week	604800 s	604800 s	same		week
+identifiers	mon	ERROR	ERROR	same (error)		mon
+identifiers	yr	31556925.9747 s	31556925.9747 s	same		yr
+identifiers	Y	ERROR	ERROR	same (error)		Y
+identifiers	fortnight	1209600 s	1209600 s	same		fortnight
+identifiers	light_year	9.46073e+15 m	9.46073e+15 m	same		light_year
+identifiers	ly	ERROR	ERROR	same (error)		ly
+identifiers	parsec	3.085678e+16 m	3.085678e+16 m	same		parsec
+identifiers	pc	ERROR	ERROR	same (error)		pc
+identifiers	sec	s	s	same		sec
+identifiers	secs	s	s	same		secs
+identifiers	mins	ERROR	ERROR	same (error)		mins
+identifiers	usec	1e-06 s	1e-06 s	same		usec
+identifiers	msec	0.001 s	0.001 s	same		msec
+identifiers	in	0.0254 m	0.0254 m	same		in
+identifiers	ins	ERROR	ERROR	same (error)		ins
+identifiers	ft	0.3048 m	0.3048 m	same		ft
+identifiers	lb	0.45359237 kg	0.45359237 kg	same		lb
+identifiers	lbs	ERROR	ERROR	same (error)		lbs
+identifiers	lbf	4.4482216152605 m.kg.s-2	4.4482216152605 m.kg.s-2	same		lbf
+unicode	m²s	m2.s	m2.s	same		(m)^2*s
+unicode	m²s⁻¹	ERROR	m2.s-1	same		(m)^2*(s)^-1
+unicode	m ²	ERROR	ERROR	same (error)	G1	
+unicode	²	ERROR	ERROR	same (error)	G1	
+unicode	m2²	ERROR	ERROR	same (error)	G4	
+unicode	m^²	ERROR	ERROR	same (error)	G4	
+unicode	m⁺²	ERROR	m2	same		(m)^2
+unicode	m×s	ERROR	ERROR	accept		m*s
+unicode	m÷s	ERROR	ERROR	accept		m/s
+unicode	m∙s	ERROR	ERROR	accept		m*s
+unicode	m•s	ERROR	ERROR	accept		m*s
+unicode	m⋅s	ERROR	ERROR	accept		m*s
+unicode	m·s	m.s	m.s	same		m*s
+unicode	m · s	ERROR	ERROR	accept		m*s
+unicode	m−2	ERROR	ERROR	accept		(m)^-2
+unicode	m^−2	ERROR	ERROR	accept		(m)^-2
+unicode	m–2	ERROR	ERROR	same (error)	G1	
+unicode	10⁻³ m	0.001 m	0.001 m	same		(10)^-3*m
+unicode	㎏	ERROR	ERROR	same (error)	G1	
+unicode	µm	1e-06 m	1e-06 m	same		µm
+unicode	μm	1e-06 m	1e-06 m	same		μm
+unicode	Ω	m2.kg.s-3.A-2	m2.kg.s-3.A-2	same		Ω
+unicode	Å	1e-10 m	1e-10 m	same		Å
+unicode	℃	K @ 273.15	K @ 273.15	same		℃
+unicode	℉	0.555555555555556 K @ 459.67	0.555555555555556 K @ 459.67	same		℉
+unicode	‰	ERROR	ERROR	same (error)	G1	
+unicode	m\xc2\xa0s	ERROR	ERROR	accept		m*s
+unicode	m s	m.s	m.s	same		m*s
+unicode	m\xe2\x80\x8bs	ERROR	ERROR	same (error)	G1	
+unicode	\xef\xbb\xbfm	ERROR	ERROR	same (error)	G1	
+unicode	m\xff	m	m	reject	U1	
+unicode	m\xb2	m	m	reject	U1	
+unicode	日	ERROR	ERROR	same (error)		日
+unicode	m½	ERROR	ERROR	same (error)	G1	
+numbers	1e400	ERROR	ERROR	same (error)		1e400
+numbers	1e-400	ERROR	ERROR	same (error)		1e-400
+numbers	0	ERROR	ERROR	same (error)		0
+numbers	0 m	ERROR	ERROR	same (error)		0*m
+numbers	-1 m	-1 m	-1 m	same		-1*m
+numbers	007 m	7 m	7 m	same		007*m
+numbers	99999999999999999999 m	ERROR	ERROR	same (error)		99999999999999999999*m
+numbers	9223372036854775807 m	9.22337203685478e+18 m	9.22337203685478e+18 m	same		9223372036854775807*m
+numbers	2147483648 m	2147483648 m	2147483648 m	same		2147483648*m
+numbers	1.e3 m	1000 m	1000 m	same		1.e3*m
+numbers	.5m	0.5 m	0.5 m	same		.5*m
+numbers	5.m	5 m	5 m	same		5.*m
+numbers	5. m	5 m	5 m	same		5.*m
+numbers	1E3m	1000 m	1000 m	same		1E3*m
+numbers	5e	8.010882435e-19 s.A	8.010882435e-19 s.A	reject	G5	
+numbers	5e m	8.010882435e-19 m.s.A	8.010882435e-19 m.s.A	reject	G5	
+numbers	5e3e3	2.0563690842647e-53 s3.A3	2.0563690842647e-53 s3.A3	reject	G5	
+numbers	5em	ERROR	ERROR	same (error)	G5	
+numbers	1,000 m	ERROR	ERROR	same (error)	G1	
+numbers	1,5 m	ERROR	ERROR	same (error)	G1	
+numbers	1_000 m	ERROR	ERROR	same (error)		1*(_)^000*m
+numbers	0x10 m	ERROR	ERROR	same (error)		0*(x)^10*m
+numbers	1 000 m	ERROR	ERROR	same (error)	G5	
+numbers	1e3.5 m	500 m	500 m	reject	G5	
+numbers	1.5.2 m	0.3 m	0.3 m	reject	G5	
+numbers	m^255	m255	m255	same		(m)^255
+numbers	m^256	ERROR	ERROR	accept	G4	(m)^256
+numbers	m^-256	ERROR	ERROR	accept	G4	(m)^-256
+numbers	(m^16)^16	m256	ERROR	accept	G4	(m)^256
+numbers	m^9999999999	ERROR	ERROR	same (error)		(m)^9999999999
+numbers	m^99999999999999999999	m-1	ERROR	same (error)		(m)^99999999999999999999
+numbers	2^10 m	1024 m	1024 m	same		(2)^10*m
+numbers	2^1024	ERROR	ERROR	same (error)		(2)^1024
+numbers	0^0	ERROR	ERROR	same (error)		(0)^0
+numbers	m^0	1	1	same		(m)^0
+numbers	m0	1	1	same		(m)^0
+numbers	m-0	1	1	same		(m)^-0
+numbers	1.5^2 m	2.25 m	2.25 m	same		(1.5)^2*m
+dates	days since 1	(86400 s) @ 1-01-01 00:00:00.000000 UTC	(86400 s) @ 1-01-01 00:00:00.000000 UTC	reject	T2	
+dates	days since 1970	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T2	
+dates	days since 19700	86400 s @ 19700	ERROR	same (error)	T2	
+dates	days since 197001	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T2	
+dates	days since 1970010	86400 s @ 1970010	ERROR	same (error)	T2	
+dates	days since 19700101	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T2	
+dates	days since 197001011200	86400 s @ 197001011200	86400 s @ 197001011200	reject	T2	
+dates	days since 1970-1-1	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(days) since 1970-1-1
+dates	days since 1970-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T2	
+dates	days since 1970-13-01	(86400 s) @ 19700101T040000.0000000 UTC	ERROR	same (error)		(days) since 1970-13-01
+dates	days since 1970-02-30	(86400 s) @ 19700302T000000.0000000 UTC	(86400 s) @ 19700302T000000.0000000 UTC	reject	T2	(days) since 1970-02-30
+dates	days since 1970-02-29	(86400 s) @ 19700301T000000.0000000 UTC	(86400 s) @ 19700301T000000.0000000 UTC	reject	T2	(days) since 1970-02-29
+dates	days since 1970-04-31	(86400 s) @ 19700501T000000.0000000 UTC	ERROR	same (error)		(days) since 1970-04-31
+dates	days since 0000-01-01	(86400 s) @ 1-01-01 00:00:00.000000 UTC	(86400 s) @ 1-01-01 00:00:00.000000 UTC	reject	T2	(days) since 0000-01-01
+dates	days since 0-1-1	(86400 s) @ 1-01-01 00:00:00.000000 UTC	(86400 s) @ 1-01-01 00:00:00.000000 UTC	reject	T2	
+dates	days since -5-01-01	(86400 s) @ -5-01-01 00:00:00.000000 UTC	(86400 s) @ -5-01-01 00:00:00.000000 UTC	reject	T2	
+dates	days since 1582-10-10	(86400 s) @ 15821020T000000.000000 UTC	(86400 s) @ 15821020T000000.000000 UTC	reject	T2	(days) since 1582-10-10
+dates	days since 1970-01-01 12	(86400 s) @ 19700101T120000.0000000 UTC	(86400 s) @ 19700101T120000.0000000 UTC	reject	T2	
+dates	days since 1970-01-01 123	(86400 s) @ 19700101T120300.0000000 UTC	(86400 s) @ 19700101T120300.0000000 UTC	reject	T2	
+dates	days since 1970-01-01 12:00	(86400 s) @ 19700101T120000.0000000 UTC	(86400 s) @ 19700101T120000.0000000 UTC	same		(days) since 1970-01-01 12:00
+dates	days since 1970-01-01 12:00 +5	(86400 s) @ 19700101T070000.0000000 UTC	(86400 s) @ 19700101T070000.0000000 UTC	same		(days) since 1970-01-01 12:00 +5
+dates	days since 1970-01-01 12:00 -0530	(86400 s) @ 19700101T173000.0000000 UTC	(86400 s) @ 19700101T173000.0000000 UTC	same		(days) since 1970-01-01 12:00 -0530
+dates	days since 1970-01-01 12:00 +15	(86400 s) @ 19691231T210000.0000000 UTC	ERROR	same (error)		(days) since 1970-01-01 12:00 +15
+dates	days since 1970-01-01 12:00 6	(86400 s) @ 19700101T060000.0000000 UTC	ERROR	same (error)	T2	
+dates	days since 1970-01-01 12:00 EST	ERROR	ERROR	same (error)	T2	
+dates	days since 1970-01-01 12:00 UTC	(86400 s) @ 19700101T120000.0000000 UTC	(86400 s) @ 19700101T120000.0000000 UTC	same		(days) since 1970-01-01 12:00 UTC
+dates	days since 1970-01-01 UTC	ERROR	ERROR	accept	T2	(days) since 1970-01-01
+dates	days since 1970-01-01 Z	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(days) since 1970-01-01 Z
+dates	days since 1970-01-01T12:00:00Z	(86400 s) @ 19700101T120000.0000000 UTC	(86400 s) @ 19700101T120000.0000000 UTC	same		(days) since 1970-01-01T12:00:00Z
+dates	days since 1970-01-01T12:00:00.000Z	(86400 s) @ 19700101T120000.0000000 UTC	(86400 s) @ 19700101T120000.0000000 UTC	same		(days) since 1970-01-01T12:00:00.000Z
+dates	days since 1970-01-01t12:00	ERROR	ERROR	same (error)		(days) since 1970-01-01t12:00
+dates	days since 1970-01-01 24:00	ERROR	ERROR	same (error)		(days) since 1970-01-01 24:00
+dates	days since 1970-01-01 23:59:60	(86400 s) @ 19700102T000000.0000000 UTC	(86400 s) @ 19700102T000000.0000000 UTC	same		(days) since 1970-01-01 23:59:60
+dates	days since 1970-01-01 12:00 garbage	ERROR	ERROR	same (error)	T2	
+dates	days since 1970-01-01 	(86400 s) @ 19700101T000000.0000000 UTC	ERROR	accept		(days) since 1970-01-01
+dates	days since 1970/01/01	ERROR	ERROR	same (error)	T2	
+dates	days since 01-01-1970	(86400 s) @ 1-01-19 00:00:00.000000 UTC	ERROR	same (error)	T2	
+dates	days since 1970.01.01	ERROR	ERROR	same (error)	T2	
+dates	days since	ERROR	ERROR	same (error)	T2	
+dates	days since today	ERROR	ERROR	same (error)	T2	
+dates	DAYS SINCE 1970-01-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(DAYS) since 1970-01-01
+dates	days @ 1970-01-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T1	
+dates	days ref 1970-01-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T1	
+dates	days after 1970-01-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	reject	T1	
+dates	months since 1970-01-01	(2629743.831225 s) @ 19700101T000000.0000000 UTC	(2629743.831225 s) @ 19700101T000000.0000000 UTC	same		(months) since 1970-01-01
+dates	years since 1970-01-01	(31556925.9747 s) @ 19700101T000000.0000000 UTC	(31556925.9747 s) @ 19700101T000000.0000000 UTC	same		(years) since 1970-01-01
+dates	m since 1970-01-01	ERROR	ERROR	same (error)		(m) since 1970-01-01
+dates	Hz since 1970-01-01	s-1 @ 19700101T000000.0000000 UTC	s-1 @ 19700101T000000.0000000 UTC	reject	T3	(Hz) since 1970-01-01
+dates	Hz since 1970	s-1 @ 19700101T000000.0000000 UTC	s-1 @ 19700101T000000.0000000 UTC	reject	T3	
+dates	s/m m since 1970-01-01	s @ 19700101T000000.0000000 UTC	s @ 19700101T000000.0000000 UTC	same		(s/m*m) since 1970-01-01
+dates	2 days since 1970-01-01	(172800 s) @ 19700101T000000.0000000 UTC	(172800 s) @ 19700101T000000.0000000 UTC	same		(2*days) since 1970-01-01
+dates	(days since 1970-01-01) 2	172800 s	172800 s	reject	G1	
+dates	(days since 1970-01-01)/m	86400 m-1.s	86400 m-1.s	reject	G1	
+dates	days  since  1970-01-01	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(days) since 1970-01-01
+dates	dayssince 1970-01-01	ERROR	ERROR	same (error)	G5	
+additional	nano	ERROR	HANG	same (error)		nano
+additional	m\xb2 kg	ERROR	ERROR	same (error)	U1	
+additional	W m\xb2	m3.kg.s-3	m3.kg.s-3	reject	U1	
+additional	kg\xff garbage here	ERROR	ERROR	same (error)	U1	
+additional	J/kg K	m2.s-2.K	m2.s-2.K	same		J/kg*K
+additional	J/kg.K	m2.s-2.K	m2.s-2.K	same		J/kg*K
+additional	J/(kg K)	m2.s-2.K-1	m2.s-2.K-1	same		J/(kg*K)
+additional	W/m2 K	kg.s-3.K	kg.s-3.K	same		W/(m)^2*K
+additional	W/m^2/K	kg.s-3.K-1	kg.s-3.K-1	same		W/(m)^2/K
+additional	1 234 m	234 m	234 m	reject	G5	
+additional	1 2 3 m	6 m	6 m	reject	G5	
+additional	kg m -2	-2 m.kg	-2 m.kg	reject	G2	
+additional	kg m-2 s -1	-1 m-2.kg.s	-1 m-2.kg.s	reject	G2	
+additional	W m -2 K -1	2 m3.kg.s-3.K	2 m3.kg.s-3.K	reject	G2	
+additional	square meter	ERROR	ERROR	same (error)		square*meter
+additional	kilo meter	ERROR	ERROR	same (error)		kilo*meter
+additional	kilogram meter	m.kg	m.kg	same		kilogram*meter
+additional	N-m	m2.kg.s-2	m2.kg.s-2	same		N*m
+additional	lbf-ft	1.3558179483314 m2.kg.s-2	1.3558179483314 m2.kg.s-2	same		lbf*ft
+additional	kg m^-3	m-3.kg	m-3.kg	same		kg*(m)^-3
+additional	m^+2	m2	m2	same		(m)^2
+additional	m^02	m2	m2	same		(m)^02
+additional	m-1/2	0.5 m-1	0.5 m-1	same		(m)^-1/2
+additional	m^(-2)	ERROR	ERROR	accept		(m)^-2
+additional	mdeg	ERROR	ERROR	same (error)		mdeg
+additional	dB	ERROR	0.1 lg(re 1)	same		dB
+additional	deg_C	K @ 273.15	K @ 273.15	same		deg_C
+additional	degC m-1	m-1.K	m-1.K	same		degC*(m)^-1
+additional	W/degC	m2.kg.s-3.K-1	m2.kg.s-3.K-1	same		W/degC
+additional	degF	0.555555555555556 K @ 459.67	0.555555555555556 K @ 459.67	same		degF
+additional	Pa	m-1.kg.s-2	m-1.kg.s-2	same		Pa
+additional	KPA	ERROR	ERROR	same (error)		KPA
+additional	kPa	1000 m-1.kg.s-2	1000 m-1.kg.s-2	same		kPa
+additional	hPa	100 m-1.kg.s-2	100 m-1.kg.s-2	same		hPa
+additional	ha	10000 m2	10000 m2	same		ha
+additional	Mm	1000000 m	1000000 m	same		Mm
+additional	mM	ERROR	ERROR	same (error)		mM
+additional	nm	1e-09 m	1e-09 m	same		nm
+additional	NM	ERROR	ERROR	same (error)		NM
+additional	Nm	ERROR	ERROR	same (error)		Nm
+additional	N m	m2.kg.s-2	m2.kg.s-2	same		N*m
+additional	ppt	1e-12 1	1e-12 1	same		ppt
+additional	ug/m3	1e-09 m-3.kg	1e-09 m-3.kg	same		ug/(m)^3
+additional	umol/m2/s	1e-06 m-2.s-1.mol	1e-06 m-2.s-1.mol	same		umol/(m)^2/s
+additional	umol m-2 s-1	1e-06 m-2.s-1.mol	1e-06 m-2.s-1.mol	same		umol*(m)^-2*(s)^-1
+additional	#/cm3	ERROR	ERROR	same (error)	G1	
+additional	1/cm3	1000000 m-3	1000000 m-3	same		1/(cm)^3
+additional	cm-3	1000000 m-3	1000000 m-3	same		(cm)^-3
+additional	W/m²	kg.s-3	kg.s-3	same		W/(m)^2
+additional	µg m⁻³	ERROR	1e-09 m-3.kg	same		µg*(m)^-3
+additional	mol mol-1	1	1	same		mol*(mol)^-1
+additional	g/g	1	1	same		g/g
+additional	days since 1970-1-1 0:0:0	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(days) since 1970-1-1 0:0:0
+additional	days since 1970-01-01 00:00:00.0	(86400 s) @ 19700101T000000.0000000 UTC	(86400 s) @ 19700101T000000.0000000 UTC	same		(days) since 1970-01-01 00:00:00.0
+additional	hours since 1900-01-01 00:00:0.0	(3600 s) @ 19000101T000000.0000000 UTC	(3600 s) @ 19000101T000000.0000000 UTC	same		(hours) since 1900-01-01 00:00:0.0
+additional	seconds since 1970-01-01T00:00:00Z	s @ 19700101T000000.0000000 UTC	s @ 19700101T000000.0000000 UTC	same		(seconds) since 1970-01-01T00:00:00Z
+additional	kilokilometer	1000000 m	1000000 m	reject	I1	kilokilometer
+additional	pa	1e-10 m2	1e-10 m2	same		pa
+additional	5 e	8.010882435e-19 s.A	8.010882435e-19 s.A	same		5*e
+additional	kg/m/s	m-1.kg.s-1	m-1.kg.s-1	same		kg/m/s
+additional	(1/2) m	0.5 m	0.5 m	same		(1/2)*m
+additional	m^(5/2)	ERROR	ERROR	accept	G4	(m)^(5/2)
+additional	m^5/2	0.5 m5	0.5 m5	same		(m)^5/2
+additional	V/Hz^(1/2)	ERROR	ERROR	accept	G4	V/(Hz)^(1/2)
+additional	V Hz^-0.5	5 m2.kg.s-3.A-1	5 m2.kg.s-3.A-1	changed	G4	V*(Hz)^-0.5
+additional	m 1/2	0.5 m	0.5 m	same		m*1/2
+additional	kilom	1000 m	1000 m	same		kilom

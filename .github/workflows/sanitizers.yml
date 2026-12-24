@@ -1,0 +1,46 @@
+name: sanitizers
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: 1
+
+jobs:
+  sanitizers:
+    name: Sanitizers (${{ matrix.sanitizers }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sanitizers: address,undefined
+            fuzz: "ON"
+          - sanitizers: thread
+            fuzz: "OFF"
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libcunit1-dev
+      - run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DUDUPP_UDUNITS2=ON -DUDUPP_FUZZ=${{ matrix.fuzz }}
+          -DUDUPP_SANITIZE=${{ matrix.sanitizers }}
+      - run: cmake --build build --parallel 4
+      - run: ctest --test-dir build --parallel 4
+      - name: Fuzzer
+        if: matrix.fuzz == 'ON'
+        run: build/fuzz_parse -max_total_time=60 -timeout=10

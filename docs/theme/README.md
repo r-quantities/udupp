@@ -1,0 +1,1 @@
+Style of the generated documentation: [doxygen-awesome-css](https://github.com/jothepro/doxygen-awesome-css) v2.5.0, without changes, under the MIT licence in this directory. To update it, replace the two style sheets.

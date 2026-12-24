@@ -1,0 +1,87 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: 1
+
+jobs:
+  # The replacement of udunits2 is compared with the original library, and runs
+  # the tests of UDUNITS-2, where both packages are installed
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, GCC
+            os: ubuntu-latest
+            options: >-
+              -DUDUPP_UDUNITS2=ON -DCMAKE_CXX_COMPILER=g++
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          - name: Linux, Clang
+            os: ubuntu-latest
+            options: >-
+              -DUDUPP_UDUNITS2=ON -DCMAKE_CXX_COMPILER=clang++
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          - name: macOS
+            os: macos-latest
+            options: -DUDUPP_UDUNITS2=ON
+          - name: Windows, Visual Studio
+            os: windows-latest
+            options: ""
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install udunits2 and CUnit (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudunits2-dev libcunit1-dev
+      - name: Install udunits2 and CUnit (macOS)
+        if: runner.os == 'macOS'
+        run: brew install udunits cunit
+      - name: Configure
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/udupp" -DUDUPP_WARNINGS=ON
+          ${{ matrix.options }}
+      - run: cmake --build build --config Release --parallel 4
+      - run: ctest --test-dir build -C Release --parallel 4
+      - run: cmake --install build --config Release
+
+  # The compiler of R on Windows
+  mingw:
+    name: Windows, MinGW-w64
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          pacboy: gcc:p cmake:p ninja:p python:p
+      - run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DUDUPP_WARNINGS=ON -DUDUPP_UDUNITS2=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --parallel 4

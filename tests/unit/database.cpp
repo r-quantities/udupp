@@ -1,0 +1,105 @@
+#include "check.hpp"
+
+#include <utility>
+
+using namespace test;
+
+namespace {
+
+const std::string head = "format: 1\nunits:\n";
+
+/// "ok", or the message of the error.
+std::string load(const std::string& text) {
+    auto r = udu::System::empty().try_load(text, "test");
+    return r ? "ok" : r.error().message;
+}
+
+}  // namespace
+
+TEST("YAML") {
+    CHECK_EQ(load(head + "  - names: [meter, metre]  # comment\n    symbols: "
+                         "'m'\n    base: length\n"),
+             "ok");
+    CHECK_EQ(load(head + "  - symbols: \"m\"\r\n    base: length\r\n"), "ok");
+}
+
+TEST("YAML with values in several lines") {
+    // Each break is a space
+    udu::System folded = udu::System::empty();
+    CHECK_EQ(outcome(folded.try_load(
+                 head + "  - names: [meter,\n      metre]  # end\n"
+                        "    description: one\n      'two'\r\n"
+                        "        - three: four # five\n    base: length\n"
+                        "  - names: b\n    def: 2\n      m\n",
+                 "test")),
+             "invalid_database");  // ": " needs quotes in any line
+    CHECK_EQ(outcome(folded.try_load(
+                 head + "  - names: [meter,\n      metre]  # end\n"
+                        "    description: one\n      'two'\r\n"
+                        "        - three # four\n    base: length\n"
+                        "  - names: b\n    def: '2\n      metre'\n",
+                 "test")),
+             "ok");
+    CHECK_EQ(folded.lookup("metre").entry->definition.description,
+             "one 'two' - three");
+    CHECK_EQ(folded.lookup("b").entry->definition.def, "2 metre");
+}
+
+TEST("Errors in YAML") {
+    const std::pair<const char*, const char*> bad[] = {
+        {"  - names: a\n    names: b\n", "test:4: duplicate key 'names'"},
+        {"  - names: a\n    nmae: b\n", "test:3: unknown key 'nmae' in a unit"},
+        {"  - names: [a, b\n", "test:3: the list is not closed"},
+        {"  - names: 'a\n", "test:3: unterminated quote"},
+        {"  - names: [a,\n      b\n    base: x\n",
+         "test:3: the list is not closed"},
+        {"  - names: 'a'# b\n", "test:3: unexpected text after the value"},
+        {"  - names: a # b\n      c\n",
+         "test:3: a value cannot go on after a comment"},
+        {"  - names: a\n\n      c\n    base: x\n",
+         "test:5: expected 'key: value'"},
+        {"  - names: a\n      b\n    base: x\n    nmae: b\n",
+         "test:3: unknown key 'nmae' in a unit"},
+        {"  - names: a\n      c\n    def: b # c\n    def: b\n",
+         "test:6: duplicate key 'def'"},
+        {"  - names: a\n    \tb\n", "test:4: tabs are not allowed"},
+        {"\t- names: a\n", "test:3: tabs are not allowed"},
+        {"   - names: a\n", "test:3: bad indentation"},
+        {"    names: a\n", "test:3: bad indentation"},
+        {"  - names: %\n", "test:3: a value cannot start with '%': use quotes"},
+        {"  - names: &a b\n",
+         "test:3: a value cannot start with '&': use quotes"},
+        {"  - names: a: b\n", "test:3: ': ' inside a value: use quotes"},
+        {"  - names:\n", "test:3: missing value"},
+        {"  - names: [a] b\n", "test:3: unexpected text after the list"},
+        {"  - names: [[a]]\n",
+         "test:3: a value cannot start with '[': use quotes"},
+        {"  - names: a\n    override: true\n",
+         "test:3: 'override' must be 'yes' or 'no'"},
+        {"  - names: a\n    def: |\n",
+         "test:4: a value cannot start with '|': use quotes"},
+        {"units:\n", "test:3: duplicate key 'units'"},
+        {"---\n", "test:3: expected 'key: value'"},
+        {"  - names: a\n",
+         "test: The unit 'a' needs either a definition or a dimension."},
+        {"  - names: a\xff\n", "test:3: invalid UTF-8"}};
+    for (auto [text, message] : bad)
+        CHECK_EQ(load(head + text), message);
+    CHECK_EQ(load("units:\n"), "test:2: missing 'format: 1'");
+}
+
+TEST("XML") {
+    CHECK_EQ(load("<unit-system><unit><base/><name><singular>x</singular></"
+                  "name></unit>\n<unit><def>2 "
+                  "x</def><symbol>&#x3b1;</symbol></unit></unit-system>"),
+             "ok");
+    CHECK_EQ(load("<unit-system>\n<unit>\n</unit-system>"),
+             "test:3: expected '</unit>'");
+    CHECK_EQ(load("<unit-system>&nope;</unit-system>"),
+             "test:1: unknown entity 'nope'");
+    for (const char* cut : {"<u", "<u a", "<u a=", "<u a='", "<u>", "<u>&",
+                            "<u><", "<u></", "<u></u", "<!--", "<"})
+        CHECK(load(cut) != "ok");
+    CHECK_EQ(load("<!DOCTYPE a><unit-system/>"),
+             "test:1: not supported in XML databases: '<!DOCTYPE'");
+}

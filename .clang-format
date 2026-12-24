@@ -1,0 +1,18 @@
+# Google style, with 4 spaces of indentation, at most 80 columns and no
+# statement on the line of its condition.
+# Run: clang-format -i $(git ls-files '*.hpp' '*.cpp')
+BasedOnStyle: Google
+IndentWidth: 4
+AccessModifierOffset: -4
+Standard: c++17
+ColumnLimit: 80
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Inline
+AllowShortLoopsOnASingleLine: false
+DerivePointerAlignment: false
+IncludeBlocks: Preserve
+SeparateDefinitionBlocks: Always

@@ -1,0 +1,61 @@
+# In a pull request, checks that the documentation is complete. In the main
+# branch, publishes it if the tests pass. GitHub Pages must be enabled in the
+# settings, with GitHub Actions as the source.
+name: docs
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  # Fails if something public is not documented. The branch of a pull request
+  # from a fork can be called main too, but it is not published
+  html:
+    name: Generate
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The commit that was tested
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen
+      - run: cmake -S . -B build
+      - run: cmake --build build --target docs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'workflow_run'
+        with:
+          path: build/docs/html
+
+  deploy:
+    name: Publish
+    needs: html
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A deployment that has started is not interrupted
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
