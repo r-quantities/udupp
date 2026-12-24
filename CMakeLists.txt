@@ -69,8 +69,7 @@ add_custom_command(
     DEPENDS data/units.yaml cmake/embed.cmake)
 
 find_package(Threads REQUIRED)
-add_library(
-    udupp
+set(sources
     src/exact.cpp
     src/calendar.cpp
     src/core.cpp
@@ -82,6 +81,7 @@ add_library(
     src/mixed.cpp
     src/system.cpp
     ${builtin})
+add_library(udupp ${sources})
 # The name that find_package() gives it
 add_library(udupp::udupp ALIAS udupp)
 target_compile_features(udupp PUBLIC cxx_std_20)
@@ -93,6 +93,16 @@ target_include_directories(
                  $<INSTALL_INTERFACE:include>
     PRIVATE src)
 target_link_libraries(udupp PUBLIC Threads::Threads)
+get_target_property(type udupp TYPE)
+if(type STREQUAL SHARED_LIBRARY)
+    # Only what udu.hpp declares is visible
+    set(shared_flag -DUDUPP_SHARED)
+    target_compile_definitions(
+        udupp PUBLIC UDUPP_SHARED PRIVATE UDUPP_BUILD)
+    set_target_properties(
+        udupp PROPERTIES CXX_VISIBILITY_PRESET hidden
+                         VISIBILITY_INLINES_HIDDEN ON)
+endif()
 
 add_executable(udu tools/udu.cpp)
 target_link_libraries(udu PRIVATE udupp)
@@ -154,7 +164,21 @@ if(UDUPP_UDUNITS2)
         udunits2
         PRIVATE
             UDUPP_DATABASE="${CMAKE_INSTALL_FULL_DATADIR}/udupp/units.yaml")
-    target_link_libraries(udunits2 PRIVATE udupp)
+    if(type STREQUAL SHARED_LIBRARY)
+        # It uses the inner parts, which the shared library hides
+        add_library(udupp_inner STATIC EXCLUDE_FROM_ALL ${sources})
+        target_compile_features(udupp_inner PUBLIC cxx_std_20)
+        set_target_properties(
+            udupp_inner PROPERTIES CXX_EXTENSIONS OFF
+                                   POSITION_INDEPENDENT_CODE ON)
+        target_include_directories(udupp_inner PUBLIC include PRIVATE src)
+        target_link_libraries(udupp_inner PUBLIC Threads::Threads)
+        # Both use the same generated file
+        add_dependencies(udupp_inner udupp)
+        target_link_libraries(udunits2 PRIVATE udupp_inner)
+    else()
+        target_link_libraries(udunits2 PRIVATE udupp)
+    endif()
     set_target_properties(
         udunits2
         PROPERTIES CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
@@ -178,13 +202,17 @@ if(UDUPP_TESTS)
     set(parts version grammar exact algebra writing naming offsets conversion
               logarithms dates sums mixed errors definitions installed repeated
               removed database round_trip threads)
-    list(TRANSFORM parts REPLACE "(.+)" "tests/unit/\\1.cpp" OUTPUT_VARIABLE sources)
-    add_executable(udupp_tests tests/unit/main.cpp ${sources})
+    list(TRANSFORM parts REPLACE "(.+)" "tests/unit/\\1.cpp" OUTPUT_VARIABLE files)
+    add_executable(udupp_tests tests/unit/main.cpp ${files})
     target_include_directories(udupp_tests PRIVATE src)
     target_compile_definitions(
         udupp_tests
         PRIVATE UDUPP_TESTS="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit")
     target_link_libraries(udupp_tests PRIVATE udupp)
+    if(type STREQUAL SHARED_LIBRARY)
+        # The test of exact arithmetic is the only one of the inner parts
+        target_sources(udupp_tests PRIVATE src/exact.cpp)
+    endif()
     foreach(part ${parts})
         add_test(NAME ${part} COMMAND udupp_tests ${part})
     endforeach()

@@ -88,6 +88,7 @@ They are given to the first command, for example `cmake -S . -B build -DUDUPP_WA
 
 | Option | Effect |
 |---|---|
+| `BUILD_SHARED_LIBS=ON` | A shared library, which exports only what the header declares |
 | `UDUPP_UDUNITS2=ON` | Builds a [replacement](docs/udunits2.md) of the library of UDUNITS-2 too |
 | `UDUPP_TESTS=OFF` | Does not build the tests, as when another project includes this one |
 | `UDUPP_WARNINGS=ON` | Strict warnings |

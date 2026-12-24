@@ -8,5 +8,5 @@ Name: udu++
 Description: Parsing, conversion and arithmetic of units of measurement in C++
 URL: https://github.com/r-quantities/udupp
 Version: @version@
-Cflags: -I${includedir}
+Cflags: -I${includedir} @shared_flag@
 Libs: -L${libdir} -ludupp @CMAKE_THREAD_LIBS_INIT@
