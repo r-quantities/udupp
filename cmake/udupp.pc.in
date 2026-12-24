@@ -1,0 +1,12 @@
+prefix=@PREFIX@
+includedir=@INCLUDEDIR@
+libdir=@LIBDIR@
+# The built-in database, as a file
+database=@DATADIR@/udupp/units.yaml
+
+Name: udu++
+Description: Parsing, conversion and arithmetic of units of measurement in C++
+URL: https://github.com/r-quantities/udupp
+Version: @version@
+Cflags: -I${includedir}
+Libs: -L${libdir} -ludupp @CMAKE_THREAD_LIBS_INIT@

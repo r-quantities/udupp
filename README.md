@@ -1,4 +1,4 @@
-# udu++: Measurement Units in C++
+# udu++: Parsing, conversion and arithmetic of units of measurement in C++
 <!--! @mainpage Overview -->
 
 udu++ is a C++20 library, with a command-line program, that reads units of measurement from text, operates with them and converts values between them. Units are defined at run time, in a database that programs can extend, so they can come from a file or from a user.
@@ -66,6 +66,14 @@ target_link_libraries(program PRIVATE udupp::udupp)
 ```
 
 `find_package(udupp 0.1 REQUIRED)` also checks that the version is compatible with 0.1.
+
+Without CMake, [pkg-config](https://www.freedesktop.org/wiki/Software/pkg-config/) gives the options for the compiler. If the prefix is not a standard one, its `lib/pkgconfig` (or `lib64/pkgconfig`) goes in `PKG_CONFIG_PATH`:
+
+```
+c++ -std=c++20 program.cpp $(pkg-config --cflags --libs udupp)
+```
+
+`pkg-config --variable=database udupp` is the path of the built-in database, as a file.
 
 ### Options
 

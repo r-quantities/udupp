@@ -102,6 +102,21 @@ write_basic_package_version_file(
 install(FILES cmake/udupp-config.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/udupp-config-version.cmake
         DESTINATION ${udupp_package})
+
+# For pkg-config. The prefix is written later, by the installation, because
+# cmake --install may change it
+set(PREFIX @CMAKE_INSTALL_PREFIX@)
+foreach(dir INCLUDEDIR LIBDIR DATADIR)
+    set(${dir} ${CMAKE_INSTALL_${dir}})
+    if(NOT IS_ABSOLUTE "${${dir}}")
+        string(PREPEND ${dir} "\${prefix}/")
+    endif()
+endforeach()
+set(pc ${CMAKE_CURRENT_BINARY_DIR}/udupp.pc)
+configure_file(cmake/udupp.pc.in ${pc}.in @ONLY)
+install(CODE "configure_file([[${pc}.in]] [[${pc}]] @ONLY)")
+install(FILES ${pc} DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+
 install(FILES LICENSE COPYRIGHT DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 # The library of udunits2, implemented by udu++. It has the same name as the

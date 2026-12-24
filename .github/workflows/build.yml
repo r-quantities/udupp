@@ -62,6 +62,17 @@ jobs:
       - run: cmake --build build --config Release --parallel 4
       - run: ctest --test-dir build -C Release --parallel 4
       - run: cmake --install build --config Release
+      - name: Use it with pkg-config
+        if: runner.os == 'Linux'
+        run: |
+          export PKG_CONFIG_PATH="$RUNNER_TEMP/udupp/lib/pkgconfig"
+          pkg-config --exists --print-errors udupp
+          test -f "$(pkg-config --variable=database udupp)"
+          printf '%s\n' '#include <udu/udu.hpp>' \
+            'int main() { return udu::System().parse("m").str() != "m"; }' \
+            > program.cpp
+          c++ -std=c++20 program.cpp $(pkg-config --cflags --libs udupp)
+          ./a.out
 
   # libc++ 11 is similar to that of the macOS 11 SDK, which is still in use
   oldest:
