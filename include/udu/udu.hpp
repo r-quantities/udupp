@@ -304,7 +304,7 @@ private:
 };
 
 /// Equivalent: N m == J, ft == 0.3048 m.
-bool operator==(Unit, Unit) noexcept;
+UDUPP_API bool operator==(Unit, Unit) noexcept;
 /// Written alike: km/h and km h-1, but not N m and J. In that case they also
 /// mean the same.
 UDUPP_API bool same_expression(Unit, Unit) noexcept;
