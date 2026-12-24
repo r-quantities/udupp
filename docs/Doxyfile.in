@@ -63,8 +63,9 @@ HTML_EXTRA_STYLESHEET  = @CMAKE_CURRENT_SOURCE_DIR@/docs/theme/doxygen-awesome.c
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/theme/doxygen-awesome-sidebar-only.css \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/menu.css
 HTML_FOOTER            = @CMAKE_CURRENT_SOURCE_DIR@/docs/footer.html
-# The first one, from the footer. The others are linked from README.md
-HTML_EXTRA_FILES       = @CMAKE_CURRENT_SOURCE_DIR@/docs/menu.js \
+# The first one, from the footer: Doxygen has its own menu.js, which starts the
+# search. The others are linked from README.md
+HTML_EXTRA_FILES       = @CMAKE_CURRENT_SOURCE_DIR@/docs/open-menu.js \
                          @CMAKE_CURRENT_SOURCE_DIR@/LICENSE \
                          @CMAKE_CURRENT_SOURCE_DIR@/COPYRIGHT
 
