@@ -1,4 +1,7 @@
-/* The theme hides the arrows of the menu until the mouse is over them */
 html {
+    /* The theme hides the arrows of the menu until the mouse is over them */
     --side-nav-arrow-opacity: 0.5;
+    /* The search box is below a summary of two lines, and the theme expects
+       one */
+    --top-height: 140px;
 }
