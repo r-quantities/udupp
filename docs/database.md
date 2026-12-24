@@ -57,6 +57,8 @@ units:
 | unit | `override` | `yes` to change the meaning of identifiers that exist |
 | unit | `description` | Free text |
 
+In `def`, a number that divides takes the next factor with it, unlike in the XML of UDUNITS-2: write `(1/2) m` for half a metre.
+
 A unit needs one of `def`, `base` or `constant`, and at least one name or symbol. The first ones are the preferred ones. An unknown key is an error.
 
 ## Syntax
