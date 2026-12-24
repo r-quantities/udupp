@@ -103,6 +103,11 @@ TEST("XML") {
              "ok");
     CHECK_EQ(load("<unit-system>\n<unit>\n</unit-system>"),
              "test:3: expected '</unit>'");
+    CHECK_EQ(load("<unit-system>\n<unit><base/></unit></unit-system>"),
+             "test:2: a unit needs a name or a symbol");
+    CHECK_EQ(load("<unit-system><unit><base/><aliases><symbol>x</symbol>"
+                  "</aliases></unit></unit-system>"),
+             "ok");
     CHECK_EQ(load("<unit-system>&nope;</unit-system>"),
              "test:1: unknown entity 'nope'");
     for (const char* cut : {"<u", "<u a", "<u a=", "<u a='", "<u>", "<u>&",
