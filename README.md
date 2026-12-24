@@ -121,7 +121,7 @@ The version is written only in [udu.hpp](include/udu/udu.hpp), and `udu::version
 To publish a version:
 
 1. In `udu.hpp`, set the number and leave `UDUPP_VERSION_SUFFIX` empty. In `CHANGELOG.md`, write the date in the title of its section: `## 1.2.3 (2030-12-31)`.
-2. When that is in the main branch, push its tag: `git tag v1.2.3 && git push origin v1.2.3`. A workflow checks that the three agree, runs the tests and creates the release with the section of the changes.
+2. When that is in the main branch and the workflow `macos` has passed, which the release does not wait for, push its tag: `git tag v1.2.3 && git push origin v1.2.3`. A workflow checks that the three agree, runs the tests and creates the release with the section of the changes.
 3. In `udu.hpp`, set the next number with the suffix `-dev`, and in `CHANGELOG.md` add its section: `## 1.2.4 (in development)`.
 
 ### Files of UDUNITS-2

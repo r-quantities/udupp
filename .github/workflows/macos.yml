@@ -1,0 +1,34 @@
+# Apart from build.yml, so that nothing waits for a runner of macOS
+name: macos
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: 1
+
+jobs:
+  test:
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install udunits cunit
+      - run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/udupp" -DUDUPP_WARNINGS=ON
+          -DUDUPP_UDUNITS2=ON
+      - run: cmake --build build --parallel 4
+      - run: ctest --test-dir build --parallel 4
+      - run: cmake --install build

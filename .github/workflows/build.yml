@@ -1,3 +1,5 @@
+# The documentation is published and the releases are created when this passes.
+# macOS is in its own workflow, because its runners can take long to be free
 name: build
 
 on:
@@ -42,22 +44,16 @@ jobs:
             options: >-
               -DUDUPP_UDUNITS2=ON -DCMAKE_CXX_COMPILER=clang++
               -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
-          - name: macOS
-            os: macos-latest
-            options: -DUDUPP_UDUNITS2=ON
           - name: Windows, Visual Studio
             os: windows-latest
             options: ""
     steps:
       - uses: actions/checkout@v7
-      - name: Install udunits2 and CUnit (Linux)
+      - name: Install udunits2 and CUnit
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libudunits2-dev libcunit1-dev
-      - name: Install udunits2 and CUnit (macOS)
-        if: runner.os == 'macOS'
-        run: brew install udunits cunit
       - name: Configure
         run: >-
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
