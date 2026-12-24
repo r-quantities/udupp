@@ -30,7 +30,7 @@ $ udu -H "20 degC" -W degF
 
 ## Documentation
 
-At <https://r-quantities.github.io/udupp/>, with the reference of the interface and these pages:
+At <https://r-quantities.github.io/udupp/>, that of the last release, and at <https://r-quantities.github.io/udupp/dev/>, that of the main branch. It has the reference of the interface and these pages:
 
 - [Guide](docs/guide.md): the library by example
 - [Grammar](docs/grammar.md): how the text of a unit is read

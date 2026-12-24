@@ -1,15 +1,16 @@
-# In a pull request, checks that the documentation is complete. In the main
-# branch, publishes it if the tests pass. GitHub Pages must be enabled in the
-# settings, with GitHub Actions as the source.
+# In a pull request, checks that the documentation is complete. Otherwise,
+# publishes that of the last release and, in /dev, that of the main branch. It
+# runs when the tests of the main branch pass, and after a release. GitHub Pages
+# must be enabled in the settings, with GitHub Actions as the source.
 name: docs
 
 on:
   pull_request:
   workflow_dispatch:
   workflow_run:
-    workflows: [build]
+    workflows: [build, release]
     types: [completed]
-    branches: [main, master]
+    branches: [main, master, "v*"]
 
 permissions:
   contents: read
@@ -28,8 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # The commit that was tested
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The commit that was tested or, after a release, the main branch
+          ref: >-
+            ${{ github.event.workflow_run.name == 'release' &&
+            github.event.repository.default_branch ||
+            github.event.workflow_run.head_sha || github.sha }}
       # That of Ubuntu is older, and the menu would be different
       - name: Install Doxygen
         env:
@@ -42,10 +46,24 @@ jobs:
           echo "$RUNNER_TEMP/doxygen/bin" >> "$GITHUB_PATH"
       - run: cmake -S . -B build
       - run: cmake --build build --target docs
+      - name: Add the documentation of the last release
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          git fetch --depth 1 origin tag "$tag"
+          # Not inside the other copy: Doxygen would mix the links of both
+          release=$RUNNER_TEMP/release
+          git worktree add "$release" "$tag"
+          cmake -S "$release" -B "$release/build"
+          cmake --build "$release/build" --target docs
+          mv "$release/build/docs/html" site
+          mv build/docs/html site/dev
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'workflow_run'
         with:
-          path: build/docs/html
+          path: site
 
   deploy:
     name: Publish
