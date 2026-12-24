@@ -64,13 +64,15 @@ TEST("Large powers") {
                         b = 18446744073709551557ull;
     CHECK(std::isinf(to_double(power(b, 19999))));
     CHECK_EQ(to_double(power(b, -19999)), 0.0);
-    // Exact, and then estimated
-    for (std::int32_t n : {200, 19999}) {
+    // (b/a)^n, which is almost 1
+    auto ratio = [&](std::int32_t n) {
         Magnitude m = power(a, -n);
         m.powers.push(b, n);
-        const double one = to_double(m);
-        CHECK(one >= 1 && one < 1 + 1e-13);
-    }
+        return to_double(m);
+    };
+    CHECK(close(ratio(200), 1, 1e-15));
+    // Estimated with long double, which is only a double in some platforms
+    CHECK(close(ratio(19999), 1, 1e-9));
 }
 
 TEST("Simplest fraction equal to a double") {
