@@ -43,6 +43,11 @@ check 1 "" -H s -W Hz
 check 1 "" -H m -W s
 check 1 "" -H "kg m -2" -W m
 check 1 "" -H m -W m /nonexistent
+version=$("$udu" --version | tr -d '\r')
+if ! echo "$version" | grep -Eqx 'udu [0-9]+\.[0-9]+\.[0-9]+(-dev)?'; then
+    printf 'udu --version: %s\n' "$version"
+    failed=1
+fi
 check 2 "" -L
 check 2 "" -H
 got=$(printf 'foo\nkm\nbar foo\nm\n\n2 h\nmin\n' | "$udu" 2>/dev/null)

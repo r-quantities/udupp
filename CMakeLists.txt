@@ -1,7 +1,23 @@
 cmake_minimum_required(VERSION 3.16)
+
+# The version is written in the header
+set_property(
+    DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS include/udu/udu.hpp)
+file(READ include/udu/udu.hpp header)
+set(version "")
+foreach(part MAJOR MINOR PATCH)
+    if(NOT header MATCHES "#define UDUPP_VERSION_${part} ([0-9]+)")
+        message(FATAL_ERROR "There is no UDUPP_VERSION_${part} in udu.hpp")
+    endif()
+    list(APPEND version ${CMAKE_MATCH_1})
+endforeach()
+string(REPLACE ";" "." version "${version}")
+string(REGEX MATCH "#define UDUPP_VERSION_SUFFIX \"([^\"]*)\"" _ "${header}")
+set(version_text ${version}${CMAKE_MATCH_1})
+
 project(
     udupp
-    VERSION 0.1.0
+    VERSION ${version}
     HOMEPAGE_URL https://github.com/r-quantities/udupp
     LANGUAGES CXX)
 
@@ -29,6 +45,15 @@ if(UDUPP_SANITIZE)
     add_link_options(-fsanitize=${UDUPP_SANITIZE})
 endif()
 
+# Versions with the same beginning are compatible: 0.1 and, from 1.0 on, 1
+if(PROJECT_VERSION_MAJOR EQUAL 0)
+    set(compatible 0.${PROJECT_VERSION_MINOR})
+    set(compatibility SameMinorVersion)
+else()
+    set(compatible ${PROJECT_VERSION_MAJOR})
+    set(compatibility SameMajorVersion)
+endif()
+
 set(builtin ${CMAKE_CURRENT_BINARY_DIR}/builtin.cpp)
 add_custom_command(
     OUTPUT ${builtin}
@@ -53,7 +78,8 @@ add_library(
     ${builtin})
 target_compile_features(udupp PUBLIC cxx_std_17)
 set_target_properties(
-    udupp PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+    udupp PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON
+                     VERSION ${PROJECT_VERSION} SOVERSION ${compatible})
 target_include_directories(
     udupp PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
                  $<INSTALL_INTERFACE:include>
@@ -70,7 +96,12 @@ install(TARGETS udupp udu EXPORT udupp-targets)
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES data/units.yaml DESTINATION ${udupp_data})
 install(EXPORT udupp-targets NAMESPACE udupp:: DESTINATION ${udupp_package})
-install(FILES cmake/udupp-config.cmake DESTINATION ${udupp_package})
+include(CMakePackageConfigHelpers)
+write_basic_package_version_file(
+    udupp-config-version.cmake COMPATIBILITY ${compatibility})
+install(FILES cmake/udupp-config.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/udupp-config-version.cmake
+        DESTINATION ${udupp_package})
 install(FILES LICENSE COPYRIGHT DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 # The library of udunits2, implemented by udu++. It has the same name as the
@@ -104,8 +135,9 @@ if(UDUPP_UDUNITS2)
     set_target_properties(
         udunits2
         PROPERTIES CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
-                   VISIBILITY_INLINES_HIDDEN ON SOVERSION 0
-                   VERSION 0.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
+                   VISIBILITY_INLINES_HIDDEN ON
+                   # Those of the original, which do not depend on ours
+                   SOVERSION 0 VERSION 0.1.0)
     if(UNIX AND NOT APPLE)
         # Nothing of udu++ nor of the C++ library is visible
         target_link_options(
@@ -119,9 +151,9 @@ endif()
 
 enable_testing()
 # Each file of tests/unit is a test
-set(parts grammar exact algebra writing naming offsets conversion logarithms
-          dates sums mixed errors definitions installed repeated removed
-          database round_trip threads)
+set(parts version grammar exact algebra writing naming offsets conversion
+          logarithms dates sums mixed errors definitions installed repeated
+          removed database round_trip threads)
 list(TRANSFORM parts REPLACE "(.+)" "tests/unit/\\1.cpp" OUTPUT_VARIABLE sources)
 add_executable(udupp_tests tests/unit/main.cpp ${sources})
 target_include_directories(udupp_tests PRIVATE src)
@@ -218,7 +250,7 @@ if(UDUPP_BENCH)
     string(STRIP "udunits2 ${UDUNITS2_VERSION}" udunits2)
     add_executable(udupp_bench bench/bench.cpp)
     target_compile_definitions(
-        udupp_bench PRIVATE BENCH_VERSION="${PROJECT_VERSION}"
+        udupp_bench PRIVATE BENCH_VERSION="${version_text}"
                             BENCH_UDUNITS2="${udunits2}")
     target_include_directories(udupp_bench SYSTEM PRIVATE ${UDUNITS2_INCLUDE})
     target_link_libraries(udupp_bench PRIVATE udupp ${UDUNITS2_LIBRARY})

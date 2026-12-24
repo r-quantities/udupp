@@ -555,4 +555,12 @@ Unit named(Unit u) {
     return result ? detail::Access::unit(*result) : u;
 }
 
+#define UDUPP_TEXT_(major, minor, patch) #major "." #minor "." #patch
+#define UDUPP_TEXT(major, minor, patch) UDUPP_TEXT_(major, minor, patch)
+
+const char* version() noexcept {
+    return UDUPP_TEXT(UDUPP_VERSION_MAJOR, UDUPP_VERSION_MINOR,
+                      UDUPP_VERSION_PATCH) UDUPP_VERSION_SUFFIX;
+}
+
 }  // namespace udu

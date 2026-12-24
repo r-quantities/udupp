@@ -63,6 +63,8 @@ find_package(udupp REQUIRED)
 target_link_libraries(program PRIVATE udupp::udupp)
 ```
 
+`find_package(udupp 0.1 REQUIRED)` also checks that the version is compatible with 0.1.
+
 ### Options
 
 They are given to the first command, for example `cmake -S . -B build -DUDUPP_WARNINGS=ON`:
@@ -111,6 +113,18 @@ ctest --test-dir build -R dates
 ```
 
 The code follows the Google style with 4 spaces of indentation and at most 80 columns, and the body of `if`, `for` and `while` is always on its own line. `clang-format -i` with the `.clang-format` of this directory applies it.
+
+### Versions
+
+The version is written only in [udu.hpp](include/udu/udu.hpp), and `udu::version()` and `udu --version` tell it. It ends in `-dev` between two releases. The [changes](CHANGELOG.md) say what each number means.
+
+To publish a version:
+
+1. In `udu.hpp`, set the number and leave `UDUPP_VERSION_SUFFIX` empty. In `CHANGELOG.md`, write the date in the title of its section: `## 1.2.3 (2030-12-31)`.
+2. When that is in the main branch, push its tag: `git tag v1.2.3 && git push origin v1.2.3`. A workflow checks that the three agree, runs the tests and creates the release with the section of the changes.
+3. In `udu.hpp`, set the next number with the suffix `-dev`, and in `CHANGELOG.md` add its section: `## 1.2.4 (in development)`.
+
+### Files of UDUNITS-2
 
 The headers of `compat/include` and `testUnits.c` are those of UDUNITS-2 2.2.28, without changes. They are never edited: `tools/update-udunits2.sh <tag>` clones UDUNITS-2 in `compat/UDUNITS-2`, copies the files of that release, and lists the functions, the tests and the changes in the database that have to be reviewed by hand.
 

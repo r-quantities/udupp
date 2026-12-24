@@ -1,6 +1,6 @@
 # Run with: cmake --build build --target docs
 PROJECT_NAME           = udu++
-PROJECT_NUMBER         = @PROJECT_VERSION@
+PROJECT_NUMBER         = @version_text@
 PROJECT_BRIEF          = "Measurement Units in C++"
 OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@/docs
 
@@ -13,6 +13,7 @@ INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/README.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/udunits2.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/performance.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/data/DIFFERENCES.md \
+                         @CMAKE_CURRENT_SOURCE_DIR@/CHANGELOG.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/index.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/process.md \
                          @CMAKE_CURRENT_SOURCE_DIR@/docs/design/decisions.md \
