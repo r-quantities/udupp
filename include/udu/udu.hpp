@@ -249,10 +249,13 @@ public:
     Kind kind() const noexcept;
     std::span<const Term> terms() const noexcept;  ///< as written: km, h^-1
     Coefficient coefficient() const;               ///< the number, as written
-    /// The factors with a positive exponent, and the number: J for J/kg.
+    /// The factors with a positive exponent, and the number: J for J/kg. Throws
+    /// Exception (Errc::overflow) if it is out of the range of exact
+    /// arithmetic, although the whole unit is not: with exponents of millions.
     Unit numerator() const;
     /// The rest, with positive exponents: kg for J/kg, and 1 if there is none.
-    /// The numerator divided by it is the same expression.
+    /// The numerator divided by it is the same expression. Throws as
+    /// numerator().
     Unit denominator() const;
     /// Unit of the difference of two values: delta_degC for degC, dB for dBm,
     /// and days for a date in days. Itself if linear.

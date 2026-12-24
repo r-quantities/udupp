@@ -38,6 +38,21 @@ TEST("Numerator and denominator") {
             CHECK(same_expression(x.numerator() / x.denominator(), x));
     }
     CHECK(!udu::Unit().numerator() && !udu::Unit().denominator());
+
+    // The whole is in range, but not one of its parts
+    auto overflows = [](auto part) {
+        try {
+            part();
+        } catch (const udu::Exception& e) {
+            return e.error().code == udu::Errc::overflow;
+        }
+        return false;
+    };
+    const udu::Unit above = u("Gm^-200000000 Tm^170000000 Zm^90000000");
+    const udu::Unit below = pow(above, -1);
+    CHECK(overflows([&] { return above.numerator(); }));
+    CHECK(overflows([&] { return below.denominator(); }));
+    CHECK_EQ(above.denominator().str(), "Gm^200000000");
 }
 
 TEST("Powers with a double") {

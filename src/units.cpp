@@ -131,7 +131,7 @@ Unit Unit::numerator() const {
         return *this;
     Expression e = node_->expression;
     std::erase_if(e.factors, [](const auto& f) { return f.exp.num < 0; });
-    return Access::unit(*node_->system->intern(std::move(e)));
+    return intern(node_, std::move(e)).value();
 }
 
 Unit Unit::denominator() const {
@@ -142,7 +142,7 @@ Unit Unit::denominator() const {
         for (const detail::Factor& f : node_->expression.factors)
             if (f.exp.num < 0)
                 e.factors.push_back({f.symbol, *detail::mul(f.exp, -1)});
-    return Access::unit(*node_->system->intern(std::move(e)));
+    return intern(node_, std::move(e)).value();
 }
 
 std::string Unit::origin() const {
