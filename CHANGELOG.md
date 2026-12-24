@@ -10,8 +10,6 @@ A program can also break without an error of the compiler. These changes count a
 
 To need a newer compiler counts as something added, never as a correction. The oldest ones are in the [README](README.md#building).
 
-## 0.1.1 (in development)
-
 ## 0.1.0 (2026-12-24)
 
 First version:
