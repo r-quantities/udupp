@@ -200,7 +200,7 @@ if(Python3_FOUND)
 endif()
 
 # cmake --build <directory> --target docs
-find_package(Doxygen QUIET)
+find_package(Doxygen 1.18 QUIET)
 if(DOXYGEN_FOUND)
     configure_file(docs/Doxyfile.in Doxyfile @ONLY)
     add_custom_target(

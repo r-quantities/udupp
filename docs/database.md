@@ -1,6 +1,6 @@
 # Database files
 
-A file with units, for `System::try_load_file()` or `udu -x`. The format is a subset of YAML; the [design document](design/database.md) explains why. The XML files of udunits2 are read too, in UTF-8 or in ISO-8859-1 if their first line says so.
+A file with units, for `System::load_file()`, as in the [guide](guide.md#new-units), or for the option `-x` of the [command line](command-line.md). The format is a subset of YAML; the [design document](design/database.md) explains why. The XML files of udunits2 are read too, in UTF-8 or in ISO-8859-1 if their first line says so.
 
 ```yaml
 format: 1
@@ -75,3 +75,9 @@ Units can be in any order, because definitions may refer to units defined later.
 - An unknown unit or a circular definition is an error.
 - What can be read already keeps its meaning. To define it again with the same meaning has no effect; with another one, it is an error, unless the record says `override: yes`. Then, the units defined in terms of it follow the change.
 - Prefixes cannot be redefined.
+
+## Built-in database
+
+It is `data/units.yaml`, in this same format. The library contains it, so the file is not needed to run a program. It derives from the database of UDUNITS-2, with some [differences](../data/DIFFERENCES.md).
+
+<!--! <div style="display:none">@subpage md_data_2DIFFERENCES</div> -->

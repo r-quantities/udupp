@@ -1,4 +1,4 @@
-# Design: validation
+# Validation
 
 What was checked during the design, and how fast the result is. The tests that remain in the repository are run by `ctest`; the comparisons with udunits2 were programs of a single use. The reference is its development branch (38bd5bd), with the same XML loaded in both.
 

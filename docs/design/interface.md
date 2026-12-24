@@ -1,4 +1,4 @@
-# Design: interface
+# Interface
 
 The interface is documented in `include/udu/udu.hpp` and, by example, in the [guide](../guide.md). This document gives the reasons.
 

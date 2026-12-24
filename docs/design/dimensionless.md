@@ -1,4 +1,4 @@
-# Design: kinds of dimensionless units
+# Kinds of dimensionless units
 
 **Status: a possible future extension, not planned.** Today the radian is the only dimensionless base unit, and it converts freely to 1 and to any other number (decision 15). The proposal comes from three papers by David Flater (NIST):
 
