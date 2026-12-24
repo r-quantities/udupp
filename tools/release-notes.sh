@@ -24,4 +24,6 @@ echo "$title" | grep -Eqx '## [^ ]+ \([0-9]{4}-[0-9]{2}-[0-9]{2}\)' ||
     fail "CHANGELOG.md has no date for $version"
 awk -v title="$title" '
     /^## / { inside = $0 == title; next }
-    inside && (started || NF) { started = 1; print }' CHANGELOG.md
+    inside && (started || NF) { started = 1; print }' CHANGELOG.md |
+    # A release has no relative links
+    sed "s#](\([^):]*\))#](https://github.com/r-quantities/udupp/blob/$1/\1)#g"

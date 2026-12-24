@@ -4,35 +4,35 @@ How fast udu++ is, compared with udunits2. Each operation is repeated for at lea
 
 <!-- benchmark: begin -->
 
-Measured on 2026-12-24 with udu++ 0.1.0-dev, udunits2 2.2.28, GCC 16.2.1 20261029 (Red Hat 16.2.1-3) and 12th Gen Intel(R) Core(TM) i7-1260P.
+Measured on 2026-12-24 with udu++ 0.1.0, udunits2 2.2.28, GCC 16.2.1 20261029 (Red Hat 16.2.1-3) and 12th Gen Intel(R) Core(TM) i7-1260P.
 
 | Operation | udunits2 | udu++ | Ratio |
 |---|---:|---:|---:|
-| Load the database | 3.23 (0.11) ms | 1.28 (0.03) ms | 2.53 |
-| Read `km/h`, seen before | 1.23 (0.01) µs | 19.5 (0.1) ns | 63.2 |
-| Read `W/(m2 K)`, seen before | 1.48 (0.04) µs | 19.9 (0.3) ns | 74.3 |
-| Read `kg m2/s3`, new | 1.51 (0.03) µs | 1.43 (0.11) µs | 1.05 |
-| Read `days since 1970-01-01 12:00`, new | 761 (16) ns | 1.22 (0.02) µs | 0.62 |
-| Read `lg(re 1 mW)`, new | 1.13 (0.19) µs | 3.06 (0.18) µs | 0.37 |
-| Write `km/h` | 601 (7) ns | 2.58 (0.02) ns | 232 |
-| Write `km/h` with a format | 766 (9) ns | 60.2 (3.0) ns | 12.7 |
-| Divide `km` by `h`, repeated | 161 (21) ns | 5.05 (0.29) ns | 31.8 |
-| Multiply, 600 different pairs | 74.9 (0.9) ns | 102 (2) ns | 0.74 |
-| Compare `degF` with `degC` | 2.53 (0.02) ns | 0.941 (0.021) ns | 2.69 |
-| Create the converter of `degF` to `degC`, repeated | 19.2 (0.6) ns | 4.05 (0.09) ns | 4.75 |
+| Load the database | 3.34 (0.13) ms | 1.34 (0.06) ms | 2.49 |
+| Read `km/h`, seen before | 1.28 (0.02) µs | 20.0 (0.1) ns | 63.8 |
+| Read `W/(m2 K)`, seen before | 1.48 (0.01) µs | 20.0 (0.1) ns | 73.9 |
+| Read `kg m2/s3`, new | 1.67 (0.27) µs | 1.72 (0.49) µs | 0.97 |
+| Read `days since 1970-01-01 12:00`, new | 819 (18) ns | 1.35 (0.14) µs | 0.61 |
+| Read `lg(re 1 mW)`, new | 1.13 (0.03) µs | 3.31 (0.23) µs | 0.34 |
+| Write `km/h` | 636 (97) ns | 2.65 (0.05) ns | 240 |
+| Write `km/h` with a format | 779 (9) ns | 59.6 (1.7) ns | 13.1 |
+| Divide `km` by `h`, repeated | 169 (9) ns | 5.03 (0.04) ns | 33.7 |
+| Multiply, 600 different pairs | 78.0 (0.9) ns | 88.3 (0.5) ns | 0.88 |
+| Compare `degF` with `degC` | 2.59 (0.01) ns | 0.965 (0.019) ns | 2.69 |
+| Create the converter of `degF` to `degC`, repeated | 19.2 (0.3) ns | 4.05 (0.05) ns | 4.75 |
 
 | Time per element | udunits2 | udu++ | Ratio |
 |---|---:|---:|---:|
-| Convert `km` to `m` | 0.331 (0.054) ns | 0.150 (0.002) ns | 2.21 |
-| Convert `m` to `km` | 0.303 (0.005) ns | 0.512 (0.007) ns | 0.59 |
-| Convert `mile` to `km` | 0.321 (0.003) ns | 0.151 (0.001) ns | 2.13 |
-| Convert `degC` to `K` | 0.278 (0.003) ns | 0.164 (0.004) ns | 1.70 |
-| Convert `degF` to `degC` | 0.304 (0.003) ns | 0.498 (0.004) ns | 0.61 |
-| Convert `dBm` to `W` | 9.63 (0.12) ns | 9.67 (0.11) ns | 1.00 |
-| Convert `W` to `dBm` | 3.46 (0.02) ns | 7.42 (0.04) ns | 0.47 |
-| Convert four mixed units to `m` | – | 2.28 (0.06) ns | – |
-| Multiply mixed units | – | 2.50 (0.42) ns | – |
-| Prepare a sum of mixed units | – | 4.32 (0.04) ns | – |
+| Convert `km` to `m` | 0.326 (0.003) ns | 0.155 (0.002) ns | 2.10 |
+| Convert `m` to `km` | 0.306 (0.004) ns | 0.513 (0.005) ns | 0.60 |
+| Convert `mile` to `km` | 0.330 (0.002) ns | 0.157 (0.001) ns | 2.10 |
+| Convert `degC` to `K` | 0.284 (0.002) ns | 0.170 (0.001) ns | 1.67 |
+| Convert `degF` to `degC` | 0.315 (0.004) ns | 0.511 (0.007) ns | 0.62 |
+| Convert `dBm` to `W` | 9.91 (0.10) ns | 9.89 (0.11) ns | 1.00 |
+| Convert `W` to `dBm` | 3.56 (0.03) ns | 7.58 (0.06) ns | 0.47 |
+| Convert four mixed units to `m` | – | 2.37 (0.05) ns | – |
+| Multiply mixed units | – | 2.46 (0.02) ns | – |
+| Prepare a sum of mixed units | – | 4.41 (0.03) ns | – |
 
 <!-- benchmark: end -->
 
