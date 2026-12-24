@@ -178,7 +178,7 @@ identifiers	kG	ERROR	ERROR	accept	database	0.1 T
 identifiers	kw	ERROR	ERROR	same (error)		kw
 identifiers	KWH	ERROR	ERROR	same (error)		KWH
 identifiers	kwh	ERROR	ERROR	same (error)		kwh
-identifiers	kWh	ERROR	ERROR	same (error)		kWh
+identifiers	kWh	ERROR	ERROR	accept	database	kW h
 identifiers	degrees_celsius	K @ 273.15	K @ 273.15	same		degrees_celsius
 identifiers	degree Celsius	0.0174532925199433 K.rad	0.0174532925199433 K.rad	same		degree*Celsius
 identifiers	degrees C	0.0174532925199433 s.A.rad	0.0174532925199433 s.A.rad	same		degrees*C
