@@ -120,7 +120,7 @@ cmake --build build --target docs
 | `data/units.yaml` | Built-in database; see its [differences](data/DIFFERENCES.md) with that of UDUNITS-2 |
 | `tests/unit` | Tests of the library: a file for each topic, and 441 cases of the grammar with the answers of udunits2 |
 | `tests/compat` | Tests of `compat`: `testUnits.c`, of UDUNITS-2 itself, which needs CUnit, and `udunits2.c`, for the rest, which is also run with the original library if it is installed |
-| `tests` | Tests of the program and of the examples in the documentation, and a fuzzer |
+| `tests` | Tests of the program and of the examples in the documentation, and a fuzzer, which starts from `tests/seeds` |
 | `bench/bench.cpp` | Comparison of [speed](docs/performance.md); needs udunits2 |
 
 ## Development

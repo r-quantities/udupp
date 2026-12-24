@@ -43,4 +43,6 @@ jobs:
       - run: ctest --test-dir build --parallel 4
       - name: Fuzzer
         if: matrix.fuzz == 'ON'
-        run: build/fuzz_parse -max_total_time=60 -timeout=10
+        run: |
+          mkdir corpus
+          build/fuzz_parse -max_total_time=60 -timeout=10 corpus tests/seeds

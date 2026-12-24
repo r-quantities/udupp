@@ -26,18 +26,35 @@ TEST("Arrays") {
                         {"m", "km"},
                         {"mile", "m"},
                         {"m", "m"},
-                        {"degC", "K"}}) {
-        auto c = converter(u(a), u(b));
+                        {"degC", "K"},
+                        {"dBm", "W"},
+                        {"W", "dBm"},
+                        {"lb(re 1 W)", "mW"},
+                        {"mW", "ln(re 1 W)"},
+                        {"dBm", "lb(re 1 W)"},
+                        {"ms", "Hz"},
+                        {"degree_west", "degree_east"}}) {
+        auto c = converter(u(a), u(b), {.allow_reciprocal = true});
         c(in, std::span<double>(out));
-        for (std::size_t i = 0; i < in.size(); ++i)
-            CHECK(out[i] == c(in[i]) ||
-                  (std::isnan(out[i]) && std::isnan(c(in[i]))));
         auto same = in;
         c(same, std::span<double>(same));
-        CHECK(std::equal(out.begin(), out.begin() + 4, same.begin()));
+        for (std::size_t i = 0; i < in.size(); ++i) {
+            const double one = c(in[i]);
+            CHECK(out[i] == one || (std::isnan(out[i]) && std::isnan(one)));
+            CHECK(same[i] == one || (std::isnan(same[i]) && std::isnan(one)));
+        }
     }
     converter(u("degC"), u("degF"))(f, std::span<float>(g));
     CHECK(g[0] == 32 && g[1] == 68 && g[2] == -40);
+    in = {0, 30, -10};
+    converter(u("dBm"), u("W"))(in, std::span<double>(in));
+    CHECK(close(in[0], 1e-3) && close(in[1], 1) && close(in[2], 1e-4));
+    converter(u("W"), u("dBm"))(in, std::span<double>(in));
+    CHECK(close(in[0], 0) && close(in[1], 30) && close(in[2], -10));
+    f = {4, 0.5, -10};
+    converter(u("ms"), u("Hz"), {.allow_reciprocal = true})(
+        f, std::span<float>(g));
+    CHECK(g[0] == 250 && g[1] == 2000 && g[2] == -100);
     bool thrown = false;
     try {
         converter(u("km"), u("m"))(in, std::span<double>(out.data(), 2));
