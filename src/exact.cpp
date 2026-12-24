@@ -1,6 +1,8 @@
 #include "exact.hpp"
 
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <limits>
 #include <numbers>
 #include <numeric>
@@ -371,6 +373,22 @@ std::string to_text(const Decimal& d) {
     if (s.size() > 1)
         s.insert(1, ".");
     return s + "e" + std::to_string(point - 1);
+}
+
+std::string to_text(double x, int digits) {
+    char buffer[40];
+    std::snprintf(buffer, sizeof buffer, "%.*g", digits, x);
+    std::string out;
+    bool point = false;  // it may have several bytes
+    for (const char* p = buffer; *p != '\0'; ++p) {
+        const bool usual = std::strchr("0123456789+-einfa", *p) != nullptr;
+        if (usual)
+            out += *p;
+        else if (!point)
+            out += '.';
+        point = !usual;
+    }
+    return out;
 }
 
 // ---- Conversion to double ----

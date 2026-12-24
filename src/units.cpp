@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
 namespace udu {
 
@@ -211,13 +210,12 @@ std::string describe(Unit u) {
     auto factor = try_converter(u, base);
     if (!factor)
         return u.str();
-    char number[40];
-    std::snprintf(number, sizeof number, "%.15g", (*factor)(1));
+    const std::string number = detail::to_text((*factor)(1), 15);
     if (base.str() == "1")
         return number;
-    if (std::string_view(number) == "1")
+    if (number == "1")
         return base.str();
-    return number + (" " + base.str());
+    return number + " " + base.str();
 }
 
 Result<Unit> try_multiply(Unit a, Unit b) {
@@ -304,9 +302,7 @@ Result<Unit> try_log(Unit u, double base) {
     Expression e;
     if (base != 2 && base != 10 && base != std::exp(1.0)) {
         const double scale = std::log(base);
-        char digits[40];
-        std::snprintf(digits, sizeof digits, "%.17g", std::fabs(scale));
-        std::replace(digits, digits + sizeof digits, ',', '.');  // locales
+        const std::string digits = detail::to_text(std::fabs(scale), 17);
         e.coefficient = detail::from_decimal(detail::read_decimal(digits));
         e.coefficient.negative = scale < 0;
     }
@@ -353,15 +349,12 @@ Result<Unit> try_exp(Unit u, double base) {
         return detail::error(Errc::overflow,
                              "The base of the logarithmic unit '" + u.str() +
                                  "' is out of the range of a double.");
-    if (!(std::fabs(actual - base) <= 1e-8 * actual)) {
-        char numbers[100];
-        std::snprintf(numbers, sizeof numbers,
-                      "%.15g is the wrong base in power operations with '",
-                      base);
-        std::string message = numbers + u.str();
-        std::snprintf(numbers, sizeof numbers, "': it must be %.15g.", actual);
-        return detail::error(Errc::wrong_base, message + numbers);
-    }
+    if (!(std::fabs(actual - base) <= 1e-8 * actual))
+        return detail::error(
+            Errc::wrong_base,
+            detail::to_text(base, 15) +
+                " is the wrong base in power operations with '" + u.str() +
+                "': it must be " + detail::to_text(actual, 15) + ".");
     return to;
 }
 
