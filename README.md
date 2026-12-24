@@ -67,6 +67,13 @@ target_link_libraries(program PRIVATE udupp::udupp)
 
 `find_package(udupp 0.1 REQUIRED)` also checks that the version is compatible with 0.1.
 
+A copy of the source inside the other project works in the same way, instead of `find_package()`. Only what is used is compiled and installed, without the tests:
+
+```
+add_subdirectory(udupp EXCLUDE_FROM_ALL)
+target_link_libraries(program PRIVATE udupp::udupp)
+```
+
 Without CMake, [pkg-config](https://www.freedesktop.org/wiki/Software/pkg-config/) gives the options for the compiler. If the prefix is not a standard one, its `lib/pkgconfig` (or `lib64/pkgconfig`) goes in `PKG_CONFIG_PATH`:
 
 ```
@@ -82,6 +89,7 @@ They are given to the first command, for example `cmake -S . -B build -DUDUPP_WA
 | Option | Effect |
 |---|---|
 | `UDUPP_UDUNITS2=ON` | Builds a [replacement](docs/udunits2.md) of the library of UDUNITS-2 too |
+| `UDUPP_TESTS=OFF` | Does not build the tests, as when another project includes this one |
 | `UDUPP_WARNINGS=ON` | Strict warnings |
 | `UDUPP_SANITIZE=address,undefined` | Sanitizers, also `thread` |
 | `UDUPP_FUZZ=ON` | Builds the fuzzer, `build/fuzz_parse`. Needs Clang |
