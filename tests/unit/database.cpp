@@ -88,6 +88,14 @@ TEST("Errors in YAML") {
     CHECK_EQ(load("units:\n"), "test:2: missing 'format: 1'");
 }
 
+// It is made before main(), and before the variables of the library if they are
+// not constants.
+const udu::System before_main;
+
+TEST("A global system") {
+    CHECK_EQ(before_main.parse("km").base().str(), "m");
+}
+
 TEST("XML") {
     CHECK_EQ(load("<unit-system><unit><base/><name><singular>x</singular></"
                   "name></unit>\n<unit><def>2 "

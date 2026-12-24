@@ -18,7 +18,7 @@ namespace {
 using Units = Registry::Entries;
 
 /// The origin of what is installed, neither built-in nor from a file.
-const std::string user = "user";
+constexpr const char* user = "user";
 
 bool same_letters(const std::string& a, const std::string& b) {
     auto lower = [](char c) {
@@ -361,7 +361,7 @@ System::System(Empty) : impl_(std::make_unique<detail::SystemImpl>()) {
 }
 
 System::System() : System(Empty{}) {
-    try_load(detail::builtin_database, "built-in").value();
+    try_load(detail::builtin_database(), "built-in").value();
 }
 
 System System::empty() {
