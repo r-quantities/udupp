@@ -63,6 +63,43 @@ jobs:
       - run: ctest --test-dir build -C Release --parallel 4
       - run: cmake --install build --config Release
 
+  # libc++ 11 is similar to that of the macOS 11 SDK, which is still in use
+  oldest:
+    name: Linux, ${{ matrix.name }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC 10
+            packages: g++-10
+            c: gcc-10
+            cxx: g++-10
+          - name: Clang 14 with libc++ 11
+            packages: clang-14 libc++-11-dev libc++abi-11-dev
+            c: clang-14
+            cxx: clang++-14
+            flags: -nostdinc++ -isystem /usr/lib/llvm-11/include/c++/v1
+            linker: >-
+              -stdlib=libc++ -L/usr/lib/llvm-11/lib
+              -Wl,-rpath,/usr/lib/llvm-11/lib
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libcunit1-dev ${{ matrix.packages }}
+      - run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.c }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+          -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.linker }}"
+          -DCMAKE_SHARED_LINKER_FLAGS="${{ matrix.linker }}"
+          -DUDUPP_WARNINGS=ON -DUDUPP_UDUNITS2=ON
+      - run: cmake --build build --parallel 4
+      - run: ctest --test-dir build --parallel 4
+
   # The compiler of R on Windows
   mingw:
     name: Windows, MinGW-w64
