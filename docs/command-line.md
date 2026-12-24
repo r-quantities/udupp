@@ -28,5 +28,6 @@ Without `-H` or `-W`, it asks for them, or reads them from the standard input.
 | `-x <file>` | Load more units on top of the database, from a [file](database.md). Can be repeated |
 | `<database>` | File used instead of the built-in database |
 | `-h` | Show the usage |
+| `--version` | Show the version |
 
 The exit status is 0 if everything was converted, 1 otherwise, and 2 for a wrong usage.

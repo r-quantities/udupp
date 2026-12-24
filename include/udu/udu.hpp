@@ -13,6 +13,24 @@
 #include <variant>
 #include <vector>
 
+/// @defgroup api_version Version
+/// Which udu++ this is.
+/// @{
+
+// CMakeLists.txt reads these lines: the version is written only here.
+#define UDUPP_VERSION_MAJOR 0  ///< 1 in 1.2.3
+#define UDUPP_VERSION_MINOR 1  ///< 2 in 1.2.3
+#define UDUPP_VERSION_PATCH 0  ///< 3 in 1.2.3
+/// "-dev" between two releases, and empty in a release.
+#define UDUPP_VERSION_SUFFIX "-dev"
+
+/// As a number, to compare it: 10203 for 1.2.3.
+#define UDUPP_VERSION                                          \
+    (UDUPP_VERSION_MAJOR * 10000 + UDUPP_VERSION_MINOR * 100 + \
+     UDUPP_VERSION_PATCH)
+
+/// @}
+
 /// @defgroup api_units Units
 /// Units and their algebra.
 /// @defgroup api_conversion Conversion
@@ -35,6 +53,11 @@ struct SystemImpl;
 }  // namespace detail
 template <class T>
 class Result;
+
+/// @ingroup api_version
+/// Version of the library that is linked, such as "1.2.3" or "1.2.3-dev". It
+/// is that of the header with which the library was compiled.
+const char* version() noexcept;
 
 /// @addtogroup api_errors
 /// @{

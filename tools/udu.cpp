@@ -24,7 +24,7 @@ static bool interactive() {
 namespace {
 
 const char usage[] = R"(Usage:
-    udu -h
+    udu -h | --version
     udu [-A|-U] [-r] [-R] [-S] [-H <have>] [-W <want>]
         [-x <file>]... [<database>]
 
@@ -331,6 +331,10 @@ int main(int argc, char** argv) {
         std::string arg = argv[i];
         if (arg == "-h" || arg == "--help") {
             std::cout << usage;
+            return 0;
+        }
+        if (arg == "--version") {
+            std::cout << "udu " << udu::version() << '\n';
             return 0;
         }
         if (arg == "-H" || arg == "-W" || arg == "-x") {

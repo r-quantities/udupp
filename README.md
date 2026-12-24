@@ -63,6 +63,8 @@ find_package(udupp REQUIRED)
 target_link_libraries(program PRIVATE udupp::udupp)
 ```
 
+`find_package(udupp 0.1 REQUIRED)` also checks that the version is compatible with 0.1.
+
 ### Options
 
 They are given to the first command, for example `cmake -S . -B build -DUDUPP_WARNINGS=ON`:
