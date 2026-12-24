@@ -10,10 +10,6 @@ A program can also break without an error of the compiler. These changes count a
 
 To need a newer compiler counts as something added, never as a correction. The oldest ones are in the [README](README.md#building).
 
-## 0.1.1 (in development)
-
-- New function `with_names()`, the opposite of `with_symbols()`.
-
 ## 0.1.0 (2026-12-24)
 
 First version:
@@ -23,6 +19,7 @@ First version:
 - conversion of values and arrays, also with offsets, dates and logarithms;
 - sums, comparisons, products and simplification;
 - arrays with one unit per element;
+- units written with symbols or with names;
 - definitions that are added, changed and removed at run time, from YAML or from the XML of UDUNITS-2;
 - a [database](data/DIFFERENCES.md) with the units of UDUNITS-2 and others, reviewed against their sources;
 - the program [`udu`](docs/command-line.md);
