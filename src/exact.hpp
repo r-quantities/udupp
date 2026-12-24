@@ -24,6 +24,8 @@ std::optional<Rational> mul(Rational a, Rational b);
 struct Power {
     std::uint64_t base;
     Rational exp;
+
+    friend bool operator==(const Power&, const Power&) = default;
 };
 
 // Irrational constants. The numbers only have to differ from every prime.
@@ -65,11 +67,7 @@ public:
     std::size_t hash() const noexcept;
 
     friend bool operator==(const PowerList& a, const PowerList& b) noexcept {
-        return a.size_ == b.size_ &&
-               std::equal(a.begin(), a.end(), b.begin(),
-                          [](const Power& x, const Power& y) {
-                              return x.base == y.base && x.exp == y.exp;
-                          });
+        return a.size_ == b.size_ && std::equal(a.begin(), a.end(), b.begin());
     }
 
 private:
@@ -95,9 +93,7 @@ struct Magnitude {
 
     bool is_one() const { return !negative && powers.empty(); }
 
-    friend bool operator==(const Magnitude& a, const Magnitude& b) noexcept {
-        return a.negative == b.negative && a.powers == b.powers;
-    }
+    friend bool operator==(const Magnitude&, const Magnitude&) = default;
 };
 
 /// a * b^k. Fails on overflow and on fractional powers of negative numbers.
@@ -137,9 +133,7 @@ double to_double(const Magnitude&);
 struct Fraction {
     std::int64_t num = 0, den = 1;
 
-    friend bool operator==(Fraction a, Fraction b) noexcept {
-        return a.num == b.num && a.den == b.den;
-    }
+    friend bool operator==(const Fraction&, const Fraction&) = default;
 };
 
 /// Simplest fraction equal to `x` up to rounding error, with a denominator of

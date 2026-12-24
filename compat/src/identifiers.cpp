@@ -53,7 +53,7 @@ std::optional<udu::Unit> find(const ut_system& s, const std::string& id,
     const Identifiers& t = table(s, name);
     if (auto i = t.added.find(id); i != t.added.end())
         return i->second;
-    if (t.removed.count(id))
+    if (t.removed.contains(id))
         return std::nullopt;
     const udu::Lookup found = s.system.lookup(id);
     if (!found.entry || !found.prefix.empty())
@@ -151,7 +151,7 @@ bool is_written(const udu::Definition& d) {
         "molecule",   "electronvolt", "unified_atomic_mass_unit"};
     static const udu::System own;
     for (const udu::Name& n : d.names)
-        if (written.count(n.singular))
+        if (written.contains(n.singular))
             return true;
     const std::string& id =
         d.names.empty() ? d.symbols[0] : d.names[0].singular;

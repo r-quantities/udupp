@@ -355,12 +355,14 @@ void check_sizes(std::size_t in, std::size_t out) {
 }
 }  // namespace
 
-void Converter::operator()(Span<const double> in, Span<double> out) const {
+void Converter::operator()(std::span<const double> in,
+                           std::span<double> out) const {
     check_sizes(in.size(), out.size());
     run(in.data(), out.data(), in.size());
 }
 
-void Converter::operator()(Span<const float> in, Span<float> out) const {
+void Converter::operator()(std::span<const float> in,
+                           std::span<float> out) const {
     check_sizes(in.size(), out.size());
     run(in.data(), out.data(), in.size());
 }

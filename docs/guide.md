@@ -48,10 +48,8 @@ heat.terms()[1].exponent == udu::Rational(-1);  // -> true
 The [grammar](grammar.md) describes how units are read. A number that divides takes the next factor with it, as people write it. `ParseOptions::strict` reads strictly from left to right instead:
 
 ```cpp
-udu::ParseOptions strict;
-strict.strict = true;
 sys.parse("ml/min/1.73 m^2").str();       // -> ml/(1.73 m^2 min)
-sys.parse("ml/min/1.73 m^2", strict).str();  // -> m^2 ml/(1.73 min)
+sys.parse("ml/min/1.73 m^2", {.strict = true}).str();  // -> m^2 ml/(1.73 min)
 ```
 
 ## Names and symbols
@@ -107,9 +105,7 @@ Units can be compatible, or not, or be one the reciprocal of the other. The last
 ```cpp
 udu::Unit second = sys.parse("s"), hertz = sys.parse("Hz");
 relation(second, hertz) == udu::Relation::reciprocal;  // -> true
-udu::ConvertOptions options;
-options.allow_reciprocal = true;
-converter(second, hertz, options)(4);     // -> 0.25
+converter(second, hertz, {.allow_reciprocal = true})(4);  // -> 0.25
 ```
 
 ## SI units
@@ -331,16 +327,11 @@ sys.lookup("Pa").hidden->definition.names[0].singular;  // -> are
 Units can be added to a system from a program, or from a [file](database.md):
 
 ```cpp
-udu::Definition smoot;
-smoot.names = {"smoot"};
-smoot.def = "1.702 m";
-sys.install(smoot);
+sys.install(udu::Definition{.names = {"smoot"}, .def = "1.702 m"});
 converter(sys.parse("kilosmoots"), sys.parse("m"))(1);  // -> 1702
 
 // Without a definition, it is a new dimension.
-udu::Definition person;
-person.names = {{"person", "people"}};
-sys.install(person);
+sys.install(udu::Definition{.names = {{"person", "people"}}});
 sys.parse("people/km^2").base().str();    // -> person/m^2
 
 sys.load(R"(
@@ -358,9 +349,7 @@ converter(sys.parse("gal"), sys.parse("L"))(1);  // -> 3.785412
 What can be read already keeps its meaning, unless the definition says that it overrides it. `install()` returns the identifiers that changed.
 
 ```cpp
-udu::Definition foot;
-foot.symbols = {"ft"};
-foot.def = "0.3 m";
+udu::Definition foot = {.symbols = {"ft"}, .def = "0.3 m"};
 sys.try_install(foot).error().code == udu::Errc::already_defined;  // -> true
 foot.override_existing = true;
 sys.install(foot)[0].identifier;          // -> ft
@@ -378,11 +367,9 @@ converter(sys.parse("ft"), sys.parse("m"))(1);  // -> 0.3048
 `Unit::str()` gives the canonical text, which can be stored and read again. `udu::Format` changes how it looks:
 
 ```cpp
-udu::Format format;
-format.unicode = true;
-sys.parse("W/m2/K").str(format);          // -> W/(K m²)
-format.negative_exponents = true;
-format.separator = "·";
+sys.parse("W/m2/K").str({.unicode = true});  // -> W/(K m²)
+udu::Format format = {
+    .unicode = true, .negative_exponents = true, .separator = "·"};
 sys.parse("W/m2/K").str(format);          // -> W·K⁻¹·m⁻²
 ```
 

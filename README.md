@@ -1,7 +1,7 @@
 # udu++: Measurement Units in C++
 <!--! @mainpage Overview -->
 
-udu++ is a C++17 library, with a command-line program, that reads units of measurement from text, operates with them and converts values between them. Units are defined at run time, in a database that programs can extend, so they can come from a file or from a user.
+udu++ is a C++20 library, with a command-line program, that reads units of measurement from text, operates with them and converts values between them. Units are defined at run time, in a database that programs can extend, so they can come from a file or from a user.
 
 It is a modern replacement for [UDUNITS-2](https://github.com/Unidata/UDUNITS-2), whose units and definitions it keeps. That library reads some texts as something else without a warning (`m^2.5` is 5 m²) and forgets how units were written. udu++ follows a strict grammar, where a text means what it says or is an error, keeps `km/h` as `km/h`, and does exact arithmetic with the definitions. Existing programs can use it too, through the same C interface.
 
@@ -42,7 +42,9 @@ At <https://r-quantities.github.io/udupp/>, with the reference of the interface 
 
 ## Building
 
-A compiler of C++17 and [CMake](https://cmake.org) 3.16 or later are needed (3.20 for the command that runs the tests). Python 3 is optional, to test the examples of the documentation.
+A compiler of C++20 and [CMake](https://cmake.org) 3.16 or later are needed (3.20 for the command that runs the tests). Python 3 is optional, to test the examples of the documentation.
+
+The oldest compilers that are tested are GCC 10, and Clang 14 with libc++ 11. Only what they support of C++20 is used, so `std::format`, the algorithms of `std::ranges` and the search of a `std::string_view` in an unordered container have to wait. In libc++ 14, a `std::span` cannot be made from a container: give it the pointer and the size.
 
 ```
 cmake -S . -B build

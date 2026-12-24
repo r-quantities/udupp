@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <numbers>
 #include <random>
 
 using namespace test;
@@ -54,7 +55,7 @@ TEST("Simplest fraction equal to a double") {
     int wrong = 0;
     CHECK_EQ(outcome(to_rational(0.7512345)), "overflow");
     CHECK_EQ(outcome(to_rational(NAN)), "overflow");
-    CHECK_EQ(outcome(to_rational(M_PI)), "overflow");
+    CHECK_EQ(outcome(to_rational(std::numbers::pi)), "overflow");
     for (int q = 1; q <= 300; ++q)
         for (int p : {-7, 0, 1, q - 1, 2 * q + 1}) {
             auto r = to_rational(static_cast<double>(p) / q);

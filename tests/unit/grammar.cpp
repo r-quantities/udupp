@@ -37,13 +37,7 @@ std::string with_since(std::string s) {
     return s.substr(0, at) + " since " + date + " " + time;
 }
 
-udu::ParseOptions strict_options() {
-    udu::ParseOptions o;
-    o.strict = true;
-    return o;
-}
-
-const udu::ParseOptions strict = strict_options();
+const udu::ParseOptions strict = {.strict = true};
 
 }  // namespace
 

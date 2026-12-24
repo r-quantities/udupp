@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -62,40 +63,6 @@ const char* version() noexcept;
 /// @addtogroup api_errors
 /// @{
 
-/// Minimal non-owning view over contiguous elements (std::span is C++20). It
-/// is made from any container with `data()` and `size()`.
-template <class T>
-class Span {
-public:
-    constexpr Span() = default;  ///< empty
-
-    /// Over `size` elements from `data`.
-    constexpr Span(T* data, std::size_t size) : data_(data), size_(size) {}
-
-    /// Over a container.
-    template <class C,
-              class = decltype(static_cast<T*>(std::declval<C&>().data()))>
-    constexpr Span(C&& c) : data_(c.data()), size_(c.size()) {}
-
-    constexpr T* data() const { return data_; }  ///< the first element
-
-    /// Number of elements.
-    constexpr std::size_t size() const { return size_; }
-
-    /// For loops.
-    constexpr T* begin() const { return data_; }
-
-    /// For loops.
-    constexpr T* end() const { return data_ + size_; }
-
-    /// Without checks.
-    constexpr T& operator[](std::size_t i) const { return data_[i]; }
-
-private:
-    T* data_ = nullptr;
-    std::size_t size_ = 0;
-};
-
 /// Exact exponent, always normalised, with a positive denominator.
 struct Rational {
     std::int32_t num = 0;  ///< with the sign
@@ -110,14 +77,7 @@ struct Rational {
     Rational(std::int32_t n, std::int32_t d);
 
     /// Exact.
-    friend bool operator==(Rational a, Rational b) noexcept {
-        return a.num == b.num && a.den == b.den;
-    }
-
-    /// Exact.
-    friend bool operator!=(Rational a, Rational b) noexcept {
-        return !(a == b);
-    }
+    friend bool operator==(const Rational&, const Rational&) = default;
 };
 
 /// The kind of an Error.
@@ -287,8 +247,8 @@ public:
 
     /// Whether it is an ordinary unit, or has its own zero.
     Kind kind() const noexcept;
-    Span<const Term> terms() const noexcept;  ///< as written: km, h^-1
-    Coefficient coefficient() const;          ///< the number, as written
+    std::span<const Term> terms() const noexcept;  ///< as written: km, h^-1
+    Coefficient coefficient() const;               ///< the number, as written
     /// The factors with a positive exponent, and the number: J for J/kg.
     Unit numerator() const;
     /// The rest, with positive exponents: kg for J/kg, and 1 if there is none.
@@ -311,9 +271,6 @@ public:
 
     /// Equivalent: N m == J, ft == 0.3048 m.
     friend bool operator==(Unit, Unit) noexcept;
-
-    /// Not equivalent.
-    friend bool operator!=(Unit a, Unit b) noexcept { return !(a == b); }
 
     /// Written alike: km/h and km h-1, but not N m and J. In that case they
     /// also mean the same.
@@ -425,9 +382,9 @@ public:
     std::string expression(std::string_view x = "x") const;
     /// Input and output may be the same array, and must have the same size.
     /// Otherwise, it throws Exception.
-    void operator()(Span<const double> in, Span<double> out) const;
+    void operator()(std::span<const double> in, std::span<double> out) const;
     /// The same for `float`. The factors are still `double`.
-    void operator()(Span<const float> in, Span<float> out) const;
+    void operator()(std::span<const float> in, std::span<float> out) const;
 
 private:
     friend struct detail::Access;
@@ -510,77 +467,79 @@ constexpr std::int32_t missing_id = INT32_MIN;
 /// One unit per element: units[ids[i] - first_id]. An id outside the range, or
 /// that of a null unit, marks a missing unit; its result is NaN.
 struct Mixed {
-    Span<const double> values;     ///< one for each element
-    Span<const std::int32_t> ids;  ///< one for each element
-    Span<const Unit> units;        ///< of any size
-    std::int32_t first_id = 0;     ///< the id of the first unit: 0, 1...
+    std::span<const double> values;     ///< one for each element
+    std::span<const std::int32_t> ids;  ///< one for each element
+    std::span<const Unit> units;        ///< of any size
+    std::int32_t first_id = 0;          ///< the id of the first unit: 0, 1...
 };
 
 /// Everything to a single unit.
-Result<std::monostate> try_convert(const Mixed&, Unit target, Span<double> out,
-                                   ConvertOptions = {});
+Result<std::monostate> try_convert(const Mixed&, Unit target,
+                                   std::span<double> out, ConvertOptions = {});
 
 /// Each element to the unit of the same element of `target`, whose values are
 /// not used.
 Result<std::monostate> try_convert(const Mixed&, const Mixed& target,
-                                   Span<double> out, ConvertOptions = {});
+                                   std::span<double> out, ConvertOptions = {});
 
 /// Changes the ids so that they refer to the units returned: the distinct ones
 /// that are used, in order of appearance. Units are distinct if they are not
 /// written alike. Missing units get `missing_id`.
-std::vector<Unit> normalize(Span<std::int32_t> ids, Span<const Unit> units,
+std::vector<Unit> normalize(std::span<std::int32_t> ids,
+                            std::span<const Unit> units,
                             std::int32_t first_id = 0);
 
 /// Products element by element. Returns the distinct units of the result, in
 /// order of appearance, which `out_ids` refers to with the `first_id` of the
 /// left operand.
 Result<std::vector<Unit>> try_multiply(const Mixed&, const Mixed&,
-                                       Span<double> out,
-                                       Span<std::int32_t> out_ids);
+                                       std::span<double> out,
+                                       std::span<std::int32_t> out_ids);
 /// Quotients element by element, as try_multiply(const Mixed&, const Mixed&,
-/// Span<double>, Span<std::int32_t>).
+/// std::span<double>, std::span<std::int32_t>).
 Result<std::vector<Unit>> try_divide(const Mixed&, const Mixed&,
-                                     Span<double> out,
-                                     Span<std::int32_t> out_ids);
+                                     std::span<double> out,
+                                     std::span<std::int32_t> out_ids);
 
 /// Both operands converted, so that the operation is then plain arithmetic. The
 /// units are returned as in the products; comparisons have none, and `out_ids`
 /// can be empty.
 Result<std::vector<Unit>> try_combine(const Mixed& left, const Mixed& right,
-                                      Operation, Span<double> out_left,
-                                      Span<double> out_right,
-                                      Span<std::int32_t> out_ids);
+                                      Operation, std::span<double> out_left,
+                                      std::span<double> out_right,
+                                      std::span<std::int32_t> out_ids);
 
 /// As try_convert(), or throws Exception.
-inline void convert(const Mixed& m, Unit target, Span<double> out,
+inline void convert(const Mixed& m, Unit target, std::span<double> out,
                     ConvertOptions o = {}) {
     try_convert(m, target, out, o).value();
 }
 
 /// As try_convert(), or throws Exception.
-inline void convert(const Mixed& m, const Mixed& target, Span<double> out,
+inline void convert(const Mixed& m, const Mixed& target, std::span<double> out,
                     ConvertOptions o = {}) {
     try_convert(m, target, out, o).value();
 }
 
 /// As try_multiply(), or throws Exception.
 inline std::vector<Unit> multiply(const Mixed& a, const Mixed& b,
-                                  Span<double> out,
-                                  Span<std::int32_t> out_ids) {
+                                  std::span<double> out,
+                                  std::span<std::int32_t> out_ids) {
     return try_multiply(a, b, out, out_ids).value();
 }
 
 /// As try_divide(), or throws Exception.
 inline std::vector<Unit> divide(const Mixed& a, const Mixed& b,
-                                Span<double> out, Span<std::int32_t> out_ids) {
+                                std::span<double> out,
+                                std::span<std::int32_t> out_ids) {
     return try_divide(a, b, out, out_ids).value();
 }
 
 /// As try_combine(), or throws Exception.
 inline std::vector<Unit> combine(const Mixed& left, const Mixed& right,
-                                 Operation o, Span<double> out_left,
-                                 Span<double> out_right,
-                                 Span<std::int32_t> out_ids) {
+                                 Operation o, std::span<double> out_left,
+                                 std::span<double> out_right,
+                                 std::span<std::int32_t> out_ids) {
     return try_combine(left, right, o, out_left, out_right, out_ids).value();
 }
 
@@ -602,31 +561,30 @@ struct Name {
     std::optional<std::string> plural;  ///< regular if null, none if empty
 
     /// The same texts.
-    friend bool operator==(const Name& a, const Name& b) {
-        return a.singular == b.singular && a.plural == b.plural;
-    }
+    friend bool operator==(const Name&, const Name&) = default;
 };
 
 /// Definition of a unit. It needs a name or a symbol, and one of `def`, `base`
 /// and `constant` at most. The first name and symbol are the preferred ones.
 struct Definition {
-    std::vector<Name> names;           ///< without case, and with a plural
-    std::vector<std::string> symbols;  ///< with case, and without a plural
-    std::string def;   ///< expression, such as "1000 m"; empty for a base unit
-    std::string base;  ///< dimension name; empty for a derived unit
-    std::string constant;  ///< "pi": the exact constant instead of a definition
+    // With {}, compilers do not warn about those missing in {.names = ...}
+    std::vector<Name> names{};           ///< without case, and with a plural
+    std::vector<std::string> symbols{};  ///< with case, and without a plural
+    std::string def{};  ///< expression, such as "1000 m"; empty for a base unit
+    std::string base{};      ///< dimension name; empty for a derived unit
+    std::string constant{};  ///< "pi": the exact constant, without definition
     bool dimensionless = false;  ///< a base unit that converts to 1: radian
     /// Changes the meaning of identifiers that exist, instead of an error.
     bool override_existing = false;
-    bool strict = false;      ///< how `def` is read: see ParseOptions
-    std::string description;  ///< free text
+    bool strict = false;        ///< how `def` is read: see ParseOptions
+    std::string description{};  ///< free text
 };
 
 /// A prefix, such as kilo.
 struct Prefix {
-    std::vector<std::string> names;    ///< without case
-    std::vector<std::string> symbols;  ///< with case
-    std::string value;  ///< a positive number, as text so that it stays exact
+    std::vector<std::string> names{};    ///< without case
+    std::vector<std::string> symbols{};  ///< with case
+    std::string value{};  ///< a positive number, as text so that it stays exact
 };
 
 /// A definition of a System, and where it comes from.

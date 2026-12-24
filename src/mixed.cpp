@@ -116,7 +116,8 @@ Error too_many() {
 
 template <class Algebra, class Arithmetic>
 Result<std::vector<Unit>> product(const Mixed& a, const Mixed& b,
-                                  Span<double> out, Span<std::int32_t> out_ids,
+                                  std::span<double> out,
+                                  std::span<std::int32_t> out_ids,
                                   Algebra algebra, Arithmetic arithmetic) {
     if (auto e = check_sizes(a.values.size(), a.ids.size(), b.values.size(),
                              b.ids.size(), out.size(), out_ids.size()))
@@ -146,7 +147,8 @@ Result<std::vector<Unit>> product(const Mixed& a, const Mixed& b,
 }  // namespace
 
 Result<std::monostate> try_convert(const Mixed& m, Unit target,
-                                   Span<double> out, ConvertOptions options) {
+                                   std::span<double> out,
+                                   ConvertOptions options) {
     if (auto e = check_sizes(m.values.size(), m.ids.size(), out.size()))
         return *e;
     if (!target)
@@ -170,7 +172,8 @@ Result<std::monostate> try_convert(const Mixed& m, Unit target,
 }
 
 Result<std::monostate> try_convert(const Mixed& m, const Mixed& target,
-                                   Span<double> out, ConvertOptions options) {
+                                   std::span<double> out,
+                                   ConvertOptions options) {
     if (auto e = check_sizes(m.values.size(), m.ids.size(), target.ids.size(),
                              out.size()))
         return *e;
@@ -191,7 +194,8 @@ Result<std::monostate> try_convert(const Mixed& m, const Mixed& target,
     return std::monostate{};
 }
 
-std::vector<Unit> normalize(Span<std::int32_t> ids, Span<const Unit> units,
+std::vector<Unit> normalize(std::span<std::int32_t> ids,
+                            std::span<const Unit> units,
                             std::int32_t first_id) {
     const Mixed m{{}, {ids.data(), ids.size()}, units, first_id};
     Units used(first_id);
@@ -206,25 +210,25 @@ std::vector<Unit> normalize(Span<std::int32_t> ids, Span<const Unit> units,
 }
 
 Result<std::vector<Unit>> try_multiply(const Mixed& a, const Mixed& b,
-                                       Span<double> out,
-                                       Span<std::int32_t> out_ids) {
+                                       std::span<double> out,
+                                       std::span<std::int32_t> out_ids) {
     return product(
         a, b, out, out_ids, [](Unit x, Unit y) { return try_multiply(x, y); },
         [](double x, double y) { return x * y; });
 }
 
 Result<std::vector<Unit>> try_divide(const Mixed& a, const Mixed& b,
-                                     Span<double> out,
-                                     Span<std::int32_t> out_ids) {
+                                     std::span<double> out,
+                                     std::span<std::int32_t> out_ids) {
     return product(
         a, b, out, out_ids, [](Unit x, Unit y) { return try_divide(x, y); },
         [](double x, double y) { return x / y; });
 }
 
 Result<std::vector<Unit>> try_combine(const Mixed& a, const Mixed& b,
-                                      Operation op, Span<double> out_left,
-                                      Span<double> out_right,
-                                      Span<std::int32_t> out_ids) {
+                                      Operation op, std::span<double> out_left,
+                                      std::span<double> out_right,
+                                      std::span<std::int32_t> out_ids) {
     const std::size_t n = a.values.size();
     const bool has_ids = op != Operation::compare || out_ids.size() != 0;
     if (auto e = check_sizes(n, a.ids.size(), b.values.size(), b.ids.size(),

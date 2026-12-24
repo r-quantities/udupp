@@ -76,7 +76,7 @@ add_library(
     src/mixed.cpp
     src/system.cpp
     ${builtin})
-target_compile_features(udupp PUBLIC cxx_std_17)
+target_compile_features(udupp PUBLIC cxx_std_20)
 set_target_properties(
     udupp PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON
                      VERSION ${PROJECT_VERSION} SOVERSION ${compatible})
@@ -159,8 +159,7 @@ add_executable(udupp_tests tests/unit/main.cpp ${sources})
 target_include_directories(udupp_tests PRIVATE src)
 target_compile_definitions(
     udupp_tests
-    PRIVATE UDUPP_TESTS="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit"
-            _USE_MATH_DEFINES)
+    PRIVATE UDUPP_TESTS="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit")
 target_link_libraries(udupp_tests PRIVATE udupp)
 foreach(part ${parts})
     add_test(NAME ${part} COMMAND udupp_tests ${part})
