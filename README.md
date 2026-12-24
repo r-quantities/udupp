@@ -1,7 +1,9 @@
-# udu++
+# udu++: Measurement Units in C++
 <!--! @mainpage Overview -->
 
-Units of measurement at run time, in C++17. A replacement for UDUNITS-2.
+udu++ is a C++17 library, with a command-line program, that reads units of measurement from text, operates with them and converts values between them. Units are defined at run time, in a database that programs can extend, so they can come from a file or from a user.
+
+It is a modern replacement for [UDUNITS-2](https://github.com/Unidata/UDUNITS-2), whose units and definitions it keeps. That library reads some texts as something else without a warning (`m^2.5` is 5 m²) and forgets how units were written. udu++ follows a strict grammar, where a text means what it says or is an error, keeps `km/h` as `km/h`, and does exact arithmetic with the definitions. Existing programs can use it too, through the same C interface.
 
 ```cpp
 #include <udu/udu.hpp>

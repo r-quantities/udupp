@@ -1,7 +1,7 @@
 # Run with: cmake --build build --target docs
 PROJECT_NAME           = udu++
 PROJECT_NUMBER         = @PROJECT_VERSION@
-PROJECT_BRIEF          = "Units of measurement at run time, in C++17"
+PROJECT_BRIEF          = "Measurement Units in C++"
 OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@/docs
 
 # In the order of the menu. Pages with @subpage are below another one
