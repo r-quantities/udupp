@@ -42,12 +42,34 @@ TEST("Decimal literals give the nearest double") {
 
 TEST("Factors multiply back to the number") {
     for (std::uint64_t n : {1ull, 2ull, 97ull, 65536ull, 999999000001ull,
-                            18446744073709551557ull, 18446744030759878681ull}) {
+                            18446744073709551557ull, 18446744030759878681ull,
+                            // Products of two primes of 32 bits
+                            18446743979220271189ull, 9223372041149743103ull,
+                            66049ull, 3215031751ull}) {
         std::uint64_t product = 1;
         for (const Power& p : from_integer(n).powers)
             for (int k = 0; k < p.exp.num; ++k)
                 product *= p.base;
         CHECK_EQ(product, n);
+    }
+}
+
+TEST("Large powers") {
+    auto power = [](std::uint64_t base, std::int32_t exp) {
+        Magnitude m;
+        m.powers.push(base, exp);
+        return m;
+    };
+    const std::uint64_t a = 18446744073709551533ull,
+                        b = 18446744073709551557ull;
+    CHECK(std::isinf(to_double(power(b, 19999))));
+    CHECK_EQ(to_double(power(b, -19999)), 0.0);
+    // Exact, and then estimated
+    for (std::int32_t n : {200, 19999}) {
+        Magnitude m = power(a, -n);
+        m.powers.push(b, n);
+        const double one = to_double(m);
+        CHECK(one >= 1 && one < 1 + 1e-13);
     }
 }
 

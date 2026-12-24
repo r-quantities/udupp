@@ -633,7 +633,9 @@ public:
     ~System();
 
     /// Reads the text of a unit. The result is remembered, so reading the same
-    /// text again is fast.
+    /// text again is fast. New texts with many numbers of 19 digits are the
+    /// slowest, with tens of milliseconds per kB: limit the length of those
+    /// that come from outside.
     Result<Unit> try_parse(std::string_view, ParseOptions = {}) const;
 
     /// As try_parse(), or throws Exception.
