@@ -77,7 +77,7 @@ T* convert(const cv_converter* c, const T* in, size_t count, T* out) {
     }
     if (steps.size() == 1)
         if (auto* u = std::get_if<udu::Converter>(&steps[0])) {
-            (*u)(udu::Span<const T>(in, count), udu::Span<T>(out, count));
+            (*u)(std::span<const T>(in, count), std::span<T>(out, count));
             return out;
         }
     for (size_t i = 0; i < count; ++i)

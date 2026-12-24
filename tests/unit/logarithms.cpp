@@ -25,10 +25,8 @@ TEST("Conversion") {
     CHECK_EQ(outcome(try_converter(u("dBm"), u("V"))), "not_convertible");
     CHECK_EQ(outcome(try_converter(u("dBm"), u("dB"))), "not_convertible");
     CHECK_EQ(outcome(try_converter(u("dB/m"), u("1/m"))), "not_convertible");
-    udu::ConvertOptions reciprocal;
-    reciprocal.allow_reciprocal = true;
-    CHECK_EQ(outcome(try_converter(u("lg(re s)"), u("Hz"), reciprocal)),
-             "not_convertible");
+    auto c = try_converter(u("lg(re s)"), u("Hz"), {.allow_reciprocal = true});
+    CHECK_EQ(outcome(c), "not_convertible");
 }
 
 TEST("Kinds, references and differences") {
@@ -75,9 +73,7 @@ TEST("Text") {
         CHECK_EQ(u(in).str(), out);
         CHECK(same_expression(sys.parse(u(in).str()), u(in)));
     }
-    udu::Format f;
-    f.unicode = true;
-    CHECK_EQ(u("lg(re W/m2)").str(f), "lg(re W/m²)");
+    CHECK_EQ(u("lg(re W/m2)").str({.unicode = true}), "lg(re W/m²)");
 }
 
 TEST("Position of the errors") {

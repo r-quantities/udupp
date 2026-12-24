@@ -40,11 +40,8 @@ bool drop(Definition& d, const std::string& id, bool fold) {
                (fold && (same_letters(one, id) || same_letters(many, id)));
     };
     const std::size_t before = d.symbols.size() + d.names.size();
-    d.symbols.erase(
-        std::remove_if(d.symbols.begin(), d.symbols.end(), is_symbol),
-        d.symbols.end());
-    d.names.erase(std::remove_if(d.names.begin(), d.names.end(), is_name),
-                  d.names.end());
+    std::erase_if(d.symbols, is_symbol);
+    std::erase_if(d.names, is_name);
     return d.symbols.size() + d.names.size() != before;
 }
 
@@ -212,8 +209,7 @@ void remove_known(const Registry& current, Prefix& p) {
             };
             if (std::any_of(from.begin(), from.end(), is_known) &&
                 value(p) == value(*old))
-                from.erase(std::remove_if(from.begin(), from.end(), is_known),
-                           from.end());
+                std::erase_if(from, is_known);
         };
         drop(p.names, old->names);
         drop(p.symbols, old->symbols);
@@ -294,7 +290,7 @@ Result<std::vector<Redefined>> commit(SystemImpl& system, Changes changes) {
     if (!next)
         return next.error();
     for (const Registry::Claim& claim : (*next)->claims())
-        if (added.count(claim.entry))
+        if (added.contains(claim.entry))
             claims.push_back(claim);
     for (const Registry::Claim& claim : claims)
         if (auto e = check_claim(system, **next, claim))
@@ -303,8 +299,7 @@ Result<std::vector<Redefined>> commit(SystemImpl& system, Changes changes) {
         auto now = read(system, **next, r.identifier);
         return now && *now == r.before;
     };
-    before.erase(std::remove_if(before.begin(), before.end(), is_same),
-                 before.end());
+    std::erase_if(before, is_same);
     std::unique_lock lock(system.registry_lock);
     system.registry = *next;
     for (auto& cache : system.cache)

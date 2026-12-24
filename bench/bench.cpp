@@ -316,7 +316,7 @@ std::string values(ut_system* s, const udu::System& sys) {
             Repeat(
                 [&](int) { cv_convert_doubles(old, in.data(), n, out.data()); },
                 n),
-            Repeat([&](int) { now(in, udu::Span<double>(out)); }, n));
+            Repeat([&](int) { now(in, std::span<double>(out)); }, n));
         cv_free(old);
         ut_free(a);
         ut_free(b);

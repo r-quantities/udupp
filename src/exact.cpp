@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <limits>
+#include <numbers>
 #include <numeric>
 #include <stdexcept>
 #include <vector>
@@ -462,13 +463,13 @@ namespace {
 long double value_of(std::uint64_t base) {
     switch (base) {
         case pi_base:
-            return 3.141592653589793238462643383279502884L;
+            return std::numbers::pi_v<long double>;
         case e_base:
-            return 2.718281828459045235360287471352662498L;
+            return std::numbers::e_v<long double>;
         case ln2_base:
-            return 0.693147180559945309417232121458176568L;
+            return std::numbers::ln2_v<long double>;
         case ln10_base:
-            return 2.302585092994045684017991454684364208L;
+            return std::numbers::ln10_v<long double>;
         default:
             return static_cast<long double>(base);
     }

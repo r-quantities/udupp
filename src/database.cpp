@@ -73,7 +73,7 @@ private:
             std::string_view body = trim(line);
             if (body.empty() || body[0] == '#')
                 continue;
-            bool item = body.substr(0, 2) == "- ";
+            bool item = body.starts_with("- ");
             std::string key;
             std::string_view rest;
             if (!split_key(item ? body.substr(2) : body, key, rest))
@@ -638,7 +638,7 @@ private:
                         e.line);
         } else if (d.def.size() >= 18 &&
                    std::string_view("3.14159265358979323846264338327950288")
-                           .substr(0, d.def.size()) == d.def) {
+                       .starts_with(d.def)) {
             d.def.clear();  // a decimal approximation cannot be exact
             d.constant = "pi";
         }
@@ -653,7 +653,7 @@ private:
 
 /// Whether an XML file says so in its first line.
 bool is_latin1(std::string_view text) {
-    if (text.substr(0, 5) != "<?xml")
+    if (!text.starts_with("<?xml"))
         return false;
     std::string line(text.substr(0, text.find("?>")));
     for (char& c : line)
@@ -686,7 +686,7 @@ Result<Database> read_database(std::string_view text,
         converted = from_latin1(text);
         text = converted;
     }
-    if (text.substr(0, 3) == "\xEF\xBB\xBF")
+    if (text.starts_with("\xEF\xBB\xBF"))
         text.remove_prefix(3);
     if (std::size_t bad = find_invalid_utf8(text);
         bad != std::string_view::npos) {

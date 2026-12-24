@@ -18,10 +18,6 @@ std::string lower(std::string_view s) {
     return out;
 }
 
-bool starts_with(std::string_view s, std::string_view prefix) {
-    return s.substr(0, prefix.size()) == prefix;
-}
-
 std::string quoted(std::string_view s) {
     return "'" + std::string(s) + "'";
 }
@@ -203,8 +199,7 @@ void remove_identifiers(Definition& d,
             names.emplace_back(many, "");
     }
     d.names = std::move(names);
-    d.symbols.erase(std::remove_if(d.symbols.begin(), d.symbols.end(), gone),
-                    d.symbols.end());
+    std::erase_if(d.symbols, gone);
 }
 
 namespace {
@@ -284,7 +279,7 @@ void Registry::rewrite_entries(SystemImpl& system, const Lost& lost) {
         Entry copy = *entries_[i];
         Definition& d = copy.definition;
         remove_identifiers(
-            d, [&](const std::string& s) { return l->second.count(s) != 0; });
+            d, [&](const std::string& s) { return l->second.contains(s); });
         if (d.names.empty() && d.symbols.empty())
             continue;
         if (!d.base.empty() && !d.override_existing)
@@ -398,7 +393,7 @@ Registry::Reading Registry::read(std::string_view text) const {
     auto try_prefixes = [&](const std::vector<PrefixText>& list,
                             std::string_view s) {
         for (const PrefixText& p : list) {
-            if (s.size() <= p.text.size() || !starts_with(s, p.text))
+            if (s.size() <= p.text.size() || !s.starts_with(p.text))
                 continue;
             auto item = find_exact(text.substr(p.text.size()));
             if (!item)
@@ -413,7 +408,7 @@ Registry::Reading Registry::read(std::string_view text) const {
     };
     try_prefixes(prefix_names_, lower(text));
     try_prefixes(prefix_symbols_, text);
-    if (!r.item && starts_with(text, delta)) {
+    if (!r.item && text.starts_with(delta)) {
         r = read(text.substr(delta.size()));
         bool point = r.item && !r.companion && items_[*r.item].canon &&
                      items_[*r.item].canon->is_point();
@@ -495,9 +490,8 @@ std::optional<Error> Registry::check_final_digits() const {
 
 Result<const Symbol*> Registry::resolve(SystemImpl& system,
                                         std::string_view text) {
-    if (starts_with(
-            text,
-            delta)) {  // the unit itself must be resolved before its companion
+    // The unit itself must be resolved before its companion
+    if (text.starts_with(delta)) {
         Reading inner = read(text.substr(delta.size()));
         if (inner.item)
             if (auto e = resolve_item(system, items_[*inner.item]))
@@ -575,7 +569,7 @@ std::string Registry::suggest(std::string_view text) const {
     if (closest == 0)
         return best;
     for (const PrefixText& p : prefix_symbols_) {
-        if (!starts_with(folded, lower(p.text)))
+        if (!folded.starts_with(lower(p.text)))
             continue;
         std::string_view rest = std::string_view(folded).substr(p.text.size());
         for (const Spelling& s : spellings_)

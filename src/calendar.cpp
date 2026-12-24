@@ -181,7 +181,7 @@ private:
     bool read_zone(bool separated, std::int64_t& out) {
         std::string_view rest = s_.substr(std::min(i_, s_.size()));
         for (std::string_view utc : {"UTC", "GMT", "Z"})
-            if (rest.substr(0, utc.size()) == utc) {
+            if (rest.starts_with(utc)) {
                 i_ += utc.size();
                 return true;
             }

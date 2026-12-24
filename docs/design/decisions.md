@@ -1,6 +1,6 @@
 # Decisions
 
-Fixed by the brief: C++17, written from scratch, arbitrary units at run time backed by a database, an equivalent command-line tool, and an interface of similar scope that does not copy that of udunits2.
+Fixed by the brief: C++17 (later C++20, see 46), written from scratch, arbitrary units at run time backed by a database, an equivalent command-line tool, and an interface of similar scope that does not copy that of udunits2.
 
 Decisions 1 to 34 are from the design of the library. The rest came up when the R package `units` started to use it; those marked **R** only concern that package.
 
@@ -51,3 +51,4 @@ Decisions 1 to 34 are from the design of the library. The rest came up when the 
 | 43 | One way to do each thing | What no client used, or could be done in another way, was removed from the interface before publishing it: the factor of a simplification, the dimension and the reference of a unit, the conversion of a `double` to a fraction, and a separator for numbers. See [Interface](interface.md) |
 | 44 | C interface of udunits2 | An optional library with the name, the symbols and the formats of the original one, so that programs work without being compiled again. Old forms of dates are translated there, and the grammar stays strict. What the original misreads is an error, never another value. The headers and the tests are those of its last release, 2.2.28, without changes. The units that a program defines are in tables of this layer, so the rules of the library do not change |
 | 45 | Version | Written only in `udu.hpp`, from where CMake reads it, so that projects that copy the sources have it too. A change in how a text is read, in the value of a unit or in the canonical text counts as incompatible, because it changes results without an error |
+| 46 | C++20 | It replaces the C++17 of the brief before the first version, because `std::span` instead of a class of our own is a change of the interface. Only what GCC 10 and libc++ 11 have: the second one is close to that of the macOS 11 SDK, with which CRAN still builds packages (**R**). The rest (`std::format`, algorithms of `std::ranges`, search of a `std::string_view` in an unordered container) is internal and can come later. There is no code that depends on the compiler: that search saved a few nanoseconds in long texts only |

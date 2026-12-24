@@ -8,6 +8,8 @@ A program can also break without an error of the compiler. These changes count a
 - another value for a unit of the built-in database, even to correct it;
 - another canonical text for a unit, because programs store it.
 
+To need a newer compiler counts as something added, never as a correction. The oldest ones are in the [README](README.md#building).
+
 ## 0.1.0 (in development)
 
 First version.

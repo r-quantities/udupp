@@ -97,8 +97,10 @@ Kind Unit::kind() const noexcept {
                                                  : Kind::offset;
 }
 
-Span<const Term> Unit::terms() const noexcept {
-    return node_ ? Span<const Term>(node_->terms) : Span<const Term>();
+std::span<const Term> Unit::terms() const noexcept {
+    if (!node_)
+        return {};
+    return {node_->terms.data(), node_->terms.size()};
 }
 
 Unit Unit::difference() const {
@@ -128,9 +130,7 @@ Unit Unit::numerator() const {
     if (!node_ || kind() != Kind::linear)
         return *this;
     Expression e = node_->expression;
-    e.factors.erase(std::remove_if(e.factors.begin(), e.factors.end(),
-                                   [](const auto& f) { return f.exp.num < 0; }),
-                    e.factors.end());
+    std::erase_if(e.factors, [](const auto& f) { return f.exp.num < 0; });
     return Access::unit(*node_->system->intern(std::move(e)));
 }
 
@@ -281,9 +281,7 @@ Unit simplify(Unit u) {
             f[i].exp = sum->num > 0 ? *sum : Rational(0);
             f[j].exp = sum->num < 0 ? *sum : Rational(0);
         }
-    f.erase(std::remove_if(f.begin(), f.end(),
-                           [](const auto& x) { return x.exp.num == 0; }),
-            f.end());
+    std::erase_if(f, [](const auto& x) { return x.exp.num == 0; });
     auto r = intern(n, std::move(e));
     double value = detail::to_double(factor);
     if (!r || !std::isfinite(value) || value == 0)

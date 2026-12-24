@@ -34,8 +34,8 @@ TEST("Operations") {
     const udu::Mixed left{x, i, a, 1}, right{y, j, b, 1};
     std::vector<double> p(4), q(4);
     std::vector<std::int32_t> ids(4);
-    udu::Span<double> out(p), out2(q);
-    udu::Span<std::int32_t> out_ids(ids);
+    std::span<double> out(p), out2(q);
+    std::span<std::int32_t> out_ids(ids);
 
     CHECK_EQ(outcome(try_convert(left, sys.parse("m"), out)), "ok");
     CHECK(p[0] == 1000 && p[1] == 2 && p[2] == 3000 && std::isnan(p[3]));
@@ -66,7 +66,7 @@ TEST("Each element to its own unit") {
     const auto a = units({"km", "m", "s"});
     const udu::Mixed left{x, i, a, 1};
     std::vector<double> p(4);
-    udu::Span<double> out(p);
+    std::span<double> out(p);
     const auto c = units({"cm", "mm", "min"});
     const std::vector<std::int32_t> to{1, 2, 1, 1};
     CHECK_EQ(outcome(try_convert(left, udu::Mixed{{}, to, c, 1}, out)), "ok");
@@ -98,8 +98,8 @@ TEST("The unit of a sum may come from any side") {
     const std::vector<double> z{20, 10};
     std::vector<double> z1(2), z2(2);
     std::vector<std::int32_t> z3(2);
-    udu::Span<double> w1(z1), w2(z2);
-    udu::Span<std::int32_t> w3(z3);
+    std::span<double> w1(z1), w2(z2);
+    std::span<std::int32_t> w3(z3);
     CHECK_EQ(text(try_combine(udu::Mixed{z, zero_one, t, 0},
                               udu::Mixed{z, one_zero, t, 0}, Operation::add, w1,
                               w2, w3)),
@@ -122,8 +122,8 @@ TEST("In place, and with many units") {
         v.push_back(n);
         k.push_back(4999 - n);
     }
-    udu::Span<double> vs(v);
-    udu::Span<std::int32_t> ks(k);
+    std::span<double> vs(v);
+    std::span<std::int32_t> ks(k);
     auto r = try_multiply(udu::Mixed{v, k, many, 0}, udu::Mixed{v, k, many, 0},
                           vs, ks);
     CHECK(r && r->size() == 5000);
