@@ -49,7 +49,7 @@ Without `^`, exponents are integers. They are exact fractions, never rounded.
 - An identifier has no spaces.
 - Digits at the end are an exponent, unless the whole word is a unit (`CO2`, if it is defined).
 
-There are no exceptions for common abbreviations: `kph` is a kilophot.
+There are no exceptions for common abbreviations: `kph` is a kilophot, and `mph` a milliphot. Write `km/h` and `mi/h`.
 
 ## Offsets, dates and logarithms
 

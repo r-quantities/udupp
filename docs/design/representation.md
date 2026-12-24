@@ -40,7 +40,7 @@ There is no need for a fallback to `double`: every literal is a finite decimal, 
 | Same, plus hash and lookup in a table of 4000 units | 31 ns |
 | udunits2, multiply and free | 81 ns |
 | Factorise a typical literal | 1–5 µs |
-| Factorise an 18-digit product of two large primes (worst case tried) | 2.2 ms |
+| Factorise an 18-digit product of two large primes (worst case tried) | 0.2–0.4 ms |
 
 Factorisation only happens when a numeric literal is read, never in the algebra. The usual case is cheap; hostile input is a consideration for fuzzing.
 

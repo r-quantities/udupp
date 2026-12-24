@@ -10,7 +10,8 @@ file(WRITE "${OUTPUT}" "// Generated from units.yaml. Do not edit.
 namespace udu::detail {
 static const unsigned char bytes[] = {
 ${bytes}};
-const std::string_view builtin_database(
-    reinterpret_cast<const char*>(bytes), sizeof bytes);
+std::string_view builtin_database() {
+    return {reinterpret_cast<const char*>(bytes), sizeof bytes};
+}
 }  // namespace udu::detail
 ")

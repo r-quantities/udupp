@@ -41,6 +41,11 @@ SORT_MEMBER_DOCS       = NO
 HIDE_UNDOC_RELATIONS   = YES
 HIDE_FRIEND_COMPOUNDS  = YES
 
+# It is not part of the declarations
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = UDUPP_API=
+
 # Everything public must be documented.
 QUIET                  = YES
 WARN_IF_UNDOCUMENTED   = YES

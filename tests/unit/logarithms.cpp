@@ -54,6 +54,9 @@ TEST("Products") {
     CHECK_EQ(outcome(try_multiply(u("2"), u("dBm"))), "level_in_operation");
     CHECK_EQ(outcome(try_divide(u("m"), u("dBm"))), "level_in_operation");
     CHECK_EQ(outcome(try_pow(u("dBm"), 2)), "level_in_operation");
+    // The meaning is positive, but its text could not be read
+    CHECK_EQ(outcome(try_log(u("-2 degree_west"), 10)), "level_in_operation");
+    CHECK_EQ(log(u("2 degree_east"), 10).str(), "lg(re 2 degree_east)");
     CHECK_EQ(outcome(try_pow(u("dBm"), 1)), "ok");
 }
 

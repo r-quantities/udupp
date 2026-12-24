@@ -1,5 +1,7 @@
 #include "check.hpp"
 
+#include <unordered_map>
+
 using namespace test;
 
 TEST("Equality, products and quotients") {
@@ -38,6 +40,21 @@ TEST("Numerator and denominator") {
             CHECK(same_expression(x.numerator() / x.denominator(), x));
     }
     CHECK(!udu::Unit().numerator() && !udu::Unit().denominator());
+
+    // The whole is in range, but not one of its parts
+    auto overflows = [](auto part) {
+        try {
+            part();
+        } catch (const udu::Exception& e) {
+            return e.error().code == udu::Errc::overflow;
+        }
+        return false;
+    };
+    const udu::Unit above = u("Gm^-200000000 Tm^170000000 Zm^90000000");
+    const udu::Unit below = pow(above, -1);
+    CHECK(overflows([&] { return above.numerator(); }));
+    CHECK(overflows([&] { return below.denominator(); }));
+    CHECK_EQ(above.denominator().str(), "Gm^200000000");
 }
 
 TEST("Powers with a double") {
@@ -71,6 +88,17 @@ TEST("Simplification") {
     CHECK_EQ(simple("km/m2"), "1000.000000 1/m");
     CHECK_EQ(simple("Hz/Bq"), "1.000000 1");
     CHECK_EQ(simple("degC"), "1.000000 degC");
+}
+
+TEST("Units as keys") {
+    std::unordered_map<udu::Unit, int> n;
+    for (const char* text : {"J", "N m", "kg m^2/s^2", "m", "1000 mm", "K"})
+        ++n[u(text)];
+    ++n[udu::Unit()];
+    CHECK_EQ(n.size(), 4u);
+    CHECK_EQ(n[u("W s")], 3);
+    CHECK_EQ(n[u("m")], 2);
+    CHECK_EQ(n[udu::Unit()], 1);
 }
 
 TEST("Relations") {

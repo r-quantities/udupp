@@ -1,0 +1,24 @@
+!<?xml version="1.0" encoding="UTF-8"?>
+<!-- The first byte is for the fuzzer, and this is read by it too -->
+<unit-system>
+  <prefix><name>kilo</name><symbol>k</symbol><value>1e3</value></prefix>
+  <unit>
+    <base/>
+    <name><singular>meter</singular></name>
+    <symbol>m</symbol>
+    <aliases>
+      <name><singular>metre</singular></name>
+    </aliases>
+  </unit>
+  <unit>
+    <dimensionless/>
+    <name><singular>radian</singular></name>
+    <symbol>&#x3b1;</symbol>
+  </unit>
+  <unit>
+    <def>0.3048 m</def>
+    <name><singular>foot</singular><plural>feet</plural></name>
+    <name><singular>ft</singular><noplural/></name>
+    <definition>exact &amp; international</definition>
+  </unit>
+</unit-system>

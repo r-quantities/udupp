@@ -21,15 +21,21 @@ project(
     HOMEPAGE_URL https://github.com/r-quantities/udupp
     LANGUAGES CXX)
 
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+# Not when another project includes this one, with add_subdirectory()
+set(main OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(main ON)
+endif()
+if(main AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
+option(UDUPP_TESTS "Build the tests" ${main})
 option(UDUPP_WARNINGS "Enable strict warnings" OFF)
 option(UDUPP_FUZZ "Build the libFuzzer target (Clang)" OFF)
 option(UDUPP_UDUNITS2 "Build a replacement of the library of udunits2" OFF)
 option(UDUPP_BENCH "Build the comparison of speed (needs udunits2)" OFF)
 set(UDUPP_SANITIZE "" CACHE STRING "Sanitizers, for example address,undefined")
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ${main})
 
 if(MSVC)
     add_compile_options(/utf-8)
@@ -63,8 +69,7 @@ add_custom_command(
     DEPENDS data/units.yaml cmake/embed.cmake)
 
 find_package(Threads REQUIRED)
-add_library(
-    udupp
+set(sources
     src/exact.cpp
     src/calendar.cpp
     src/core.cpp
@@ -76,6 +81,9 @@ add_library(
     src/mixed.cpp
     src/system.cpp
     ${builtin})
+add_library(udupp ${sources})
+# The name that find_package() gives it
+add_library(udupp::udupp ALIAS udupp)
 target_compile_features(udupp PUBLIC cxx_std_20)
 set_target_properties(
     udupp PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON
@@ -85,6 +93,27 @@ target_include_directories(
                  $<INSTALL_INTERFACE:include>
     PRIVATE src)
 target_link_libraries(udupp PUBLIC Threads::Threads)
+get_target_property(type udupp TYPE)
+set(inner udupp)
+if(type STREQUAL SHARED_LIBRARY)
+    # Only what udu.hpp declares is visible
+    set(shared_flag -DUDUPP_SHARED)
+    target_compile_definitions(
+        udupp PUBLIC UDUPP_SHARED PRIVATE UDUPP_BUILD)
+    set_target_properties(
+        udupp PROPERTIES CXX_VISIBILITY_PRESET hidden
+                         VISIBILITY_INLINES_HIDDEN ON)
+    # For what uses the inner parts, which are hidden
+    set(inner udupp_inner)
+    add_library(udupp_inner STATIC EXCLUDE_FROM_ALL ${sources})
+    target_compile_features(udupp_inner PUBLIC cxx_std_20)
+    set_target_properties(
+        udupp_inner PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(udupp_inner PUBLIC include PRIVATE src)
+    target_link_libraries(udupp_inner PUBLIC Threads::Threads)
+    # Both use the same generated file
+    add_dependencies(udupp_inner udupp)
+endif()
 
 add_executable(udu tools/udu.cpp)
 target_link_libraries(udu PRIVATE udupp)
@@ -146,7 +175,7 @@ if(UDUPP_UDUNITS2)
         udunits2
         PRIVATE
             UDUPP_DATABASE="${CMAKE_INSTALL_FULL_DATADIR}/udupp/units.yaml")
-    target_link_libraries(udunits2 PRIVATE udupp)
+    target_link_libraries(udunits2 PRIVATE ${inner})
     set_target_properties(
         udunits2
         PROPERTIES CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
@@ -164,90 +193,98 @@ if(UDUPP_UDUNITS2)
     install(DIRECTORY compat/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 endif()
 
-enable_testing()
-# Each file of tests/unit is a test
-set(parts version grammar exact algebra writing naming offsets conversion
-          logarithms dates sums mixed errors definitions installed repeated
-          removed database round_trip threads)
-list(TRANSFORM parts REPLACE "(.+)" "tests/unit/\\1.cpp" OUTPUT_VARIABLE sources)
-add_executable(udupp_tests tests/unit/main.cpp ${sources})
-target_include_directories(udupp_tests PRIVATE src)
-target_compile_definitions(
-    udupp_tests
-    PRIVATE UDUPP_TESTS="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit")
-target_link_libraries(udupp_tests PRIVATE udupp)
-foreach(part ${parts})
-    add_test(NAME ${part} COMMAND udupp_tests ${part})
-endforeach()
-find_program(UDUPP_SH sh)
-if(UDUPP_SH)
-    add_test(NAME cli COMMAND ${UDUPP_SH}
-                              ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.sh
-                              $<TARGET_FILE:udu>)
-endif()
-
-# The same program with both libraries of udunits2, if the original is there
-if(UDUPP_UDUNITS2)
-    find_library(math m)
-    add_executable(udunits2_test tests/compat/udunits2.c)
-    set_target_properties(udunits2_test PROPERTIES LINKER_LANGUAGE CXX)
-    target_link_libraries(udunits2_test PRIVATE udunits2 $<$<BOOL:${math}>:m>)
-    add_test(NAME udunits2 COMMAND udunits2_test udupp)
-    find_path(UDUNITS2_INCLUDE udunits2.h PATH_SUFFIXES udunits2)
-    find_library(UDUNITS2_LIBRARY udunits2)
-    if(UDUNITS2_INCLUDE AND UDUNITS2_LIBRARY)
-        add_executable(udunits2_original tests/compat/udunits2.c)
-        target_include_directories(
-            udunits2_original SYSTEM PRIVATE ${UDUNITS2_INCLUDE})
-        target_link_libraries(
-            udunits2_original PRIVATE ${UDUNITS2_LIBRARY}
-                                      $<$<BOOL:${math}>:m>)
-        add_test(NAME udunits2_original COMMAND udunits2_original)
+if(UDUPP_TESTS)
+    enable_testing()
+    # Each file of tests/unit is a test
+    set(parts version grammar algebra writing naming offsets conversion
+              logarithms dates sums mixed errors definitions installed repeated
+              removed database round_trip threads)
+    list(TRANSFORM parts REPLACE "(.+)" "tests/unit/\\1.cpp" OUTPUT_VARIABLE files)
+    add_executable(udupp_tests tests/unit/main.cpp ${files})
+    target_compile_definitions(
+        udupp_tests
+        PRIVATE UDUPP_TESTS="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit")
+    target_link_libraries(udupp_tests PRIVATE udupp)
+    foreach(part ${parts})
+        add_test(NAME ${part} COMMAND udupp_tests ${part})
+    endforeach()
+    # The only one of the inner parts
+    add_executable(udupp_inner_tests tests/unit/main.cpp tests/unit/exact.cpp)
+    target_include_directories(udupp_inner_tests PRIVATE src)
+    target_link_libraries(udupp_inner_tests PRIVATE ${inner})
+    add_test(NAME exact COMMAND udupp_inner_tests exact)
+    find_program(UDUPP_SH sh)
+    if(UDUPP_SH)
+        add_test(NAME cli COMMAND ${UDUPP_SH}
+                                  ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.sh
+                                  $<TARGET_FILE:udu>)
     endif()
 
-    # The tests of UDUNITS-2 itself, without changes. They need POSIX
-    find_path(CUNIT_INCLUDE CUnit/Basic.h)
-    find_library(CUNIT_LIBRARY cunit)
-    if(CUNIT_INCLUDE AND CUNIT_LIBRARY AND NOT WIN32)
-        file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/compat/config.h "")
-        add_executable(udunits2_suite tests/compat/testUnits.c)
-        set_target_properties(udunits2_suite PROPERTIES LINKER_LANGUAGE CXX)
-        target_compile_options(
-            udunits2_suite PRIVATE -w)
-        target_include_directories(
-            udunits2_suite PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/compat
-                                   ${CUNIT_INCLUDE})
-        target_link_libraries(
-            udunits2_suite PRIVATE udunits2 ${CUNIT_LIBRARY}
-                                   $<$<BOOL:${math}>:m>)
-        add_test(NAME udunits2_suite COMMAND udunits2_suite)
-        # It does not free all its units
-        set_tests_properties(
-            udunits2_suite PROPERTIES ENVIRONMENT ASAN_OPTIONS=detect_leaks=0)
-    else()
-        message(STATUS "The tests of UDUNITS-2 need CUnit and POSIX")
-    endif()
-endif()
+    # The same program with both libraries of udunits2, if the original is there
+    if(UDUPP_UDUNITS2)
+        find_library(math m)
+        add_executable(udunits2_test tests/compat/udunits2.c)
+        set_target_properties(udunits2_test PROPERTIES LINKER_LANGUAGE CXX)
+        target_link_libraries(udunits2_test PRIVATE udunits2 $<$<BOOL:${math}>:m>)
+        add_test(NAME udunits2 COMMAND udunits2_test udupp)
+        find_path(UDUNITS2_INCLUDE udunits2.h PATH_SUFFIXES udunits2)
+        find_library(UDUNITS2_LIBRARY udunits2)
+        if(UDUNITS2_INCLUDE AND UDUNITS2_LIBRARY)
+            add_executable(udunits2_original tests/compat/udunits2.c)
+            target_include_directories(
+                udunits2_original SYSTEM PRIVATE ${UDUNITS2_INCLUDE})
+            target_link_libraries(
+                udunits2_original PRIVATE ${UDUNITS2_LIBRARY}
+                                          $<$<BOOL:${math}>:m>)
+            add_test(NAME udunits2_original COMMAND udunits2_original)
+        endif()
 
-# The examples of the documentation are a test too
-find_package(Python3 COMPONENTS Interpreter)
-if(Python3_FOUND)
-    set(documents README.md docs/guide.md docs/database.md)
-    add_custom_command(
-        OUTPUT doc_examples.cpp
-        COMMAND
-            ${CMAKE_COMMAND} -E chdir ${CMAKE_CURRENT_SOURCE_DIR}
-            ${Python3_EXECUTABLE} tests/doc_examples.py
-            ${CMAKE_CURRENT_BINARY_DIR}/doc_examples.cpp ${documents}
-        DEPENDS ${documents} tests/doc_examples.py)
-    add_executable(doc_examples ${CMAKE_CURRENT_BINARY_DIR}/doc_examples.cpp)
-    target_link_libraries(doc_examples PRIVATE udupp)
-    add_test(NAME doc_examples COMMAND doc_examples)
+        # The tests of UDUNITS-2 itself, without changes. They need POSIX
+        find_path(CUNIT_INCLUDE CUnit/Basic.h)
+        find_library(CUNIT_LIBRARY cunit)
+        if(CUNIT_INCLUDE AND CUNIT_LIBRARY AND NOT WIN32)
+            file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/compat/config.h "")
+            add_executable(udunits2_suite tests/compat/testUnits.c)
+            set_target_properties(udunits2_suite PROPERTIES LINKER_LANGUAGE CXX)
+            target_compile_options(
+                udunits2_suite PRIVATE -w)
+            target_include_directories(
+                udunits2_suite PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/compat
+                                       ${CUNIT_INCLUDE})
+            target_link_libraries(
+                udunits2_suite PRIVATE udunits2 ${CUNIT_LIBRARY}
+                                       $<$<BOOL:${math}>:m>)
+            add_test(NAME udunits2_suite COMMAND udunits2_suite)
+            # It does not free all its units
+            set_tests_properties(
+                udunits2_suite PROPERTIES ENVIRONMENT ASAN_OPTIONS=detect_leaks=0)
+        else()
+            message(STATUS "The tests of UDUNITS-2 need CUnit and POSIX")
+        endif()
+    endif()
+
+    # The examples of the documentation are a test too
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        set(documents README.md docs/guide.md docs/database.md)
+        add_custom_command(
+            OUTPUT doc_examples.cpp
+            COMMAND
+                ${CMAKE_COMMAND} -E chdir ${CMAKE_CURRENT_SOURCE_DIR}
+                ${Python3_EXECUTABLE} tests/doc_examples.py
+                ${CMAKE_CURRENT_BINARY_DIR}/doc_examples.cpp ${documents}
+            DEPENDS ${documents} tests/doc_examples.py)
+        add_executable(doc_examples ${CMAKE_CURRENT_BINARY_DIR}/doc_examples.cpp)
+        target_link_libraries(doc_examples PRIVATE udupp)
+        add_test(NAME doc_examples COMMAND doc_examples)
+    endif()
 endif()
 
 # cmake --build <directory> --target docs
-find_package(Doxygen 1.18 QUIET)
-if(DOXYGEN_FOUND)
+if(main)
+    find_package(Doxygen 1.18 QUIET)
+endif()
+if(DOXYGEN_FOUND AND main)
     configure_file(docs/Doxyfile.in Doxyfile @ONLY)
     add_custom_target(
         docs

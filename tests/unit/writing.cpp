@@ -1,5 +1,7 @@
 #include "check.hpp"
 
+#include <clocale>
+#include <iostream>
 #include <utility>
 
 using namespace test;
@@ -74,4 +76,20 @@ TEST("Formats with quotes") {
     f.one = "-";
     CHECK_EQ(u("1").str(f), "`-`");
     CHECK_EQ(u("0.5").str(f), "0.5");
+}
+
+TEST("Any locale") {
+    // Where the decimal separator is a comma
+    const std::string before = std::setlocale(LC_ALL, nullptr);
+    bool found = false;
+    for (const char* name : {"de_DE.UTF-8", "es_ES.UTF-8", "fr_FR.UTF-8",
+                             "de_DE.utf8", "German_Germany.1252"})
+        found = found || std::setlocale(LC_ALL, name);
+    if (!found)
+        std::cerr << "There is no locale with a decimal comma\n";
+    CHECK_EQ(describe(u("ft")), "0.3048 m");
+    CHECK_EQ(converter(u("degC"), u("degF")).expression(), "1.8*x + 32");
+    CHECK_EQ(log(u("W"), 2.5).str(), "0.91629073187415511 ln(re W)");
+    CHECK(u("1.5 m") == u("(3/2) m"));
+    std::setlocale(LC_ALL, before.c_str());
 }

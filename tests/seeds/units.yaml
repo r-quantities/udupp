@@ -1,0 +1,14 @@
+!format: 1
+prefixes:
+  - names: kilo
+    symbols: k
+    value: 1e3
+units:
+  - names: meter
+    symbols: m
+    base: length
+  - names: foot|feet
+    symbols: [ft, "'"]
+    def: 0.3048 m
+    description: a text that goes on
+      in the next line

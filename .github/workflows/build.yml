@@ -44,9 +44,17 @@ jobs:
             options: >-
               -DUDUPP_UDUNITS2=ON -DCMAKE_CXX_COMPILER=clang++
               -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          - name: Linux, shared library
+            os: ubuntu-latest
+            options: >-
+              -DUDUPP_UDUNITS2=ON -DBUILD_SHARED_LIBS=ON
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           - name: Windows, Visual Studio
             os: windows-latest
             options: ""
+          - name: Windows, Visual Studio, shared library
+            os: windows-latest
+            options: -DBUILD_SHARED_LIBS=ON
     steps:
       - uses: actions/checkout@v7
       - name: Install udunits2 and CUnit
@@ -61,6 +69,12 @@ jobs:
           ${{ matrix.options }}
       - run: cmake --build build --config Release --parallel 4
       - run: ctest --test-dir build -C Release --parallel 4
+      - name: Look for inner parts in the shared library
+        if: matrix.name == 'Linux, shared library'
+        run: |
+          nm -DC --defined-only build/libudupp.so > symbols
+          grep -q 'udu::System::System' symbols
+          ! grep 'udu::detail' symbols
       - run: cmake --install build --config Release
       - name: Use it with pkg-config
         if: runner.os == 'Linux'
@@ -72,7 +86,22 @@ jobs:
             'int main() { return udu::System().parse("m").str() != "m"; }' \
             > program.cpp
           c++ -std=c++20 program.cpp $(pkg-config --cflags --libs udupp)
-          ./a.out
+          LD_LIBRARY_PATH="$RUNNER_TEMP/udupp/lib" ./a.out
+
+      - name: Use it as a part of another project
+        if: runner.os == 'Linux'
+        run: |
+          mkdir other
+          cp program.cpp other
+          printf '%s\n' 'cmake_minimum_required(VERSION 3.16)' \
+            'project(other CXX)' \
+            'add_subdirectory(.. udupp EXCLUDE_FROM_ALL)' \
+            'add_executable(program program.cpp)' \
+            'target_link_libraries(program PRIVATE udupp::udupp)' \
+            > other/CMakeLists.txt
+          cmake -S other -B other/build
+          cmake --build other/build --parallel 4
+          other/build/program
 
   # libc++ 11 is similar to that of the macOS 11 SDK, which is still in use
   oldest:

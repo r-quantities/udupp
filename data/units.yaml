@@ -327,6 +327,19 @@ units:
     def: 1000 kg
     description: unit of weight equal to 1000 kilograms
 
+  # Capacity of batteries and consumption of electricity
+  - names: watt_hour
+    symbols: Wh
+    def: W h
+    description: unit of energy equal to a power of one watt during one hour
+    comment: exact
+  - names: ampere_hour
+    symbols: Ah
+    def: A h
+    description: unit of electric charge equal to a current of one ampere during
+      one hour
+    comment: exact
+
   # Units of atomic physics and astronomy
   - names: [electronvolt, electron_volt]
     symbols: eV
