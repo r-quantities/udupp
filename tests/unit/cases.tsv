@@ -174,7 +174,7 @@ identifiers	mmHg	133.322387415 m-1.kg.s-2	133.322387415 m-1.kg.s-2	same		mmHg
 identifiers	hpa	ERROR	ERROR	same (error)		hpa
 identifiers	KG	ERROR	ERROR	same (error)		KG
 identifiers	Kg	ERROR	ERROR	same (error)		Kg
-identifiers	kG	ERROR	ERROR	same (error)		kG
+identifiers	kG	ERROR	ERROR	accept	database	0.1 T
 identifiers	kw	ERROR	ERROR	same (error)		kw
 identifiers	KWH	ERROR	ERROR	same (error)		KWH
 identifiers	kwh	ERROR	ERROR	same (error)		kwh
@@ -208,10 +208,10 @@ identifiers	kph	10000000 m-2.cd.rad2	10000000 m-2.cd.rad2	same		kph
 identifiers	mph	10 m-2.cd.rad2	10 m-2.cd.rad2	same		mph
 identifiers	rpm	0.10471975511966 s-1.rad	0.10471975511966 s-1.rad	same		rpm
 identifiers	gal	0.01 m.s-2	0.01 m.s-2	same		gal
-identifiers	gallon	0.003785412 m3	0.003785412 m3	same		gallon
-identifiers	pint	0.0004731765 m3	0.0004731765 m3	same		pint
-identifiers	u	1.6605402e-27 kg	1.6605402e-27 kg	same		u
-identifiers	amu	1.6605402e-27 kg	1.6605402e-27 kg	same		amu
+identifiers	gallon	0.003785412 m3	0.003785412 m3	changed	database	231 in3
+identifiers	pint	0.0004731765 m3	0.0004731765 m3	changed	database	28.875 in3
+identifiers	u	1.6605402e-27 kg	1.6605402e-27 kg	changed	database	1.66053906892e-27 kg
+identifiers	amu	1.6605402e-27 kg	1.6605402e-27 kg	changed	database	1.66053906892e-27 kg
 identifiers	t	1000 kg	1000 kg	same		t
 identifiers	T	kg.s-2.A-1	kg.s-2.A-1	same		T
 identifiers	ton	907.18474 kg	907.18474 kg	same		ton
@@ -231,10 +231,10 @@ identifiers	mon	ERROR	ERROR	same (error)		mon
 identifiers	yr	31556925.9747 s	31556925.9747 s	same		yr
 identifiers	Y	ERROR	ERROR	same (error)		Y
 identifiers	fortnight	1209600 s	1209600 s	same		fortnight
-identifiers	light_year	9.46073e+15 m	9.46073e+15 m	same		light_year
-identifiers	ly	ERROR	ERROR	same (error)		ly
-identifiers	parsec	3.085678e+16 m	3.085678e+16 m	same		parsec
-identifiers	pc	ERROR	ERROR	same (error)		pc
+identifiers	light_year	9.46073e+15 m	9.46073e+15 m	changed	database	9460730472580800 m
+identifiers	ly	ERROR	ERROR	accept	database	9460730472580800 m
+identifiers	parsec	3.085678e+16 m	3.085678e+16 m	changed	database	(648000/pi) au
+identifiers	pc	ERROR	ERROR	accept	database	(648000/pi) au
 identifiers	sec	s	s	same		sec
 identifiers	secs	s	s	same		secs
 identifiers	mins	ERROR	ERROR	same (error)		mins
@@ -409,7 +409,7 @@ additional	kPa	1000 m-1.kg.s-2	1000 m-1.kg.s-2	same		kPa
 additional	hPa	100 m-1.kg.s-2	100 m-1.kg.s-2	same		hPa
 additional	ha	10000 m2	10000 m2	same		ha
 additional	Mm	1000000 m	1000000 m	same		Mm
-additional	mM	ERROR	ERROR	same (error)		mM
+additional	mM	ERROR	ERROR	accept	database	mol/m3
 additional	nm	1e-09 m	1e-09 m	same		nm
 additional	NM	ERROR	ERROR	same (error)		NM
 additional	Nm	ERROR	ERROR	same (error)		Nm
@@ -431,7 +431,7 @@ additional	hours since 1900-01-01 00:00:0.0	(3600 s) @ 19000101T000000.0000000 U
 additional	seconds since 1970-01-01T00:00:00Z	s @ 19700101T000000.0000000 UTC	s @ 19700101T000000.0000000 UTC	same		(seconds) since 1970-01-01T00:00:00Z
 additional	kilokilometer	1000000 m	1000000 m	reject	I1	kilokilometer
 additional	pa	1e-10 m2	1e-10 m2	same		pa
-additional	5 e	8.010882435e-19 s.A	8.010882435e-19 s.A	same		5*e
+additional	5 e	8.010882435e-19 s.A	8.010882435e-19 s.A	changed	database	8.01088317e-19 s.A
 additional	kg/m/s	m-1.kg.s-1	m-1.kg.s-1	same		kg/m/s
 additional	(1/2) m	0.5 m	0.5 m	same		(1/2)*m
 additional	m^(5/2)	ERROR	ERROR	accept	G4	(m)^(5/2)

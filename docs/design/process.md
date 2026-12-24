@@ -11,4 +11,4 @@ One principle runs through all of it: **uniform rules without special cases**. W
 
 ## Pending
 
-The contents of the database: the values are still those of udunits2. See [Database](database.md#5-contents).
+Nothing for the first version. Two possible extensions of the database are in [Database](database.md#5-contents).

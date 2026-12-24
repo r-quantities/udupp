@@ -103,3 +103,30 @@ TEST("XML") {
     CHECK_EQ(load("<!DOCTYPE a><unit-system/>"),
              "test:1: not supported in XML databases: '<!DOCTYPE'");
 }
+
+TEST("The units of the built-in database agree with each other") {
+    auto same = [](const char* a, const char* b) {
+        check(u(a) == u(b), __FILE__, __LINE__, std::string(a) + " is " + b);
+    };
+    same("16 avoirdupois_ounce", "pound");
+    same("7000 grain", "pound");
+    same("24 sidereal_hour", "sidereal_day");
+    same("eV", "e V");
+    same("Da", "u");
+    same("acre", "43560 ft^2");
+    same("acre_foot", "acre foot");
+    same("lbf", "4.4482216152605 N");
+    same("statvolt statampere", "1e-7 W");
+    same("nmi", "1852 m");
+    same("Qm", "1e30 m");
+    CHECK(close(converter(u("DU"), u("mol/m^2"))(1), 4.4615e-4, 1e-5));
+    CHECK(close(converter(u("Np"), u("dB"))(1), 20 / std::log(10)));
+    // Another reading would be a kibi-tonne
+    CHECK_EQ(outcome(shared().try_parse("Kibit")), "unknown_identifier");
+}
+
+TEST("Levels of voltage and pressure are those of the square") {
+    CHECK(close(converter(u("V^2"), u("dBV"))(100), 20));
+    CHECK(close(converter(u("dB_SPL"), u("Pa^2"))(94), 1.0047546, 1e-6));
+    CHECK_EQ(outcome(try_converter(u("V"), u("dBV"))), "not_convertible");
+}

@@ -255,6 +255,13 @@ converter(sys.parse("mW"), dBm)(100);     // -> 20
 converter(dBm, watt).expression();        // -> 0.001*10^(0.1*x)
 ```
 
+The levels of voltage (`dBV`) and of sound pressure (`dB_SPL`) are those of the square of the quantity, which is proportional to the power. So 20 dBV are 100 V², and V cannot be converted to dBV:
+
+```cpp
+converter(sys.parse("dBV"), sys.parse("V^2"))(20);  // -> 100
+bool(try_converter(sys.parse("V"), sys.parse("dBV")));  // -> false
+```
+
 `log()` gives the unit of the logarithm of some values, and `exp()` goes back. They return only the unit: the values are computed as usual, with `std::log10()` here.
 
 ```cpp
@@ -341,7 +348,7 @@ units:
     def: 1 gallon
     override: yes
 )", "my units");
-converter(sys.parse("gal"), sys.parse("L"))(1);  // -> 3.785412
+converter(sys.parse("gal"), sys.parse("L"))(1);  // -> 3.785411784
 ```
 
 `load_file()` does the same with the path of a file, and also reads the XML files of udunits2. `install()` takes a list too, whose definitions can depend on each other. To start without any unit, use `udu::System::empty()`.

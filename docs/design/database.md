@@ -36,10 +36,24 @@ Every change resolves the whole database again, about 1 ms. It is simple and can
 
 ## 5. Contents
 
-The values are those of udunits2, with the [differences](../../data/DIFFERENCES.md) listed next to the data. A review is pending, checking each constant against its source:
+The values come from udunits2, and all of them were reviewed before the first version, because changing one later is incompatible. The [differences](../../data/DIFFERENCES.md), next to the data, have the sources. The criteria were:
 
-- The prefixes of 2022 (ronna, quetta, ronto, quecto) and the binary ones are missing.
-- The constants are older than the SI of 2019.
-- Units in real use are missing, such as `M` (molar) or `psu`.
-- `acre` uses the US survey foot.
-- `BV`, `Bv`, `BµV` and `B_SPL` are defined as levels of power (10 log), but levels of voltage and pressure are 20 log by convention.
+- **An exact definition, if there is one**, instead of a rounded value: 16 `avoirdupois_ounce` are one `pound`.
+- **The current SI**, and the current recommendations about old units, such as `acre` with the international foot.
+- **No wrong results in silence.** `dBV` is a level of V², so that V cannot be converted to it, instead of giving 10 log.
+- **No unit changes its meaning** because of a more usual one: `oz` is still a fluid ounce. Only `nmi`, which was a nano-mile, does.
+
+Two things were left out.
+
+**Levels of voltage and pressure.** The convention is 20 log, and gains are in dB, which is 10 log of a power. A definition in the file cannot give both:
+
+| Definition of `BV` | 10 V to dBV | 20 dBV + 6 dB |
+|---|---|---|
+| `lg(re 1 V)`, as in udunits2 | 10, wrong | 26, but the voltage is multiplied by 4 instead of 2 |
+| `0.5 lg(re 1 V)` | 20 | 32, wrong: each dB counts double |
+| `lg(re (1 V)^2)`, **chosen** | An error; 100 V² are 20 dBV | 26 |
+| A new kind of level in the library | 20 | 26 |
+
+The chosen one is never wrong in silence. The last one is the complete solution: a level that knows that its quantity is squared. It would change the meaning of `dBV`, which is incompatible, so it has to be decided before 1.0.
+
+**Binary prefixes.** Every prefix applies to every unit, so `Kibit` would be read as `kibi` and `t`, a tonne, and `KiB` as a `kibibel`. They need a decision about the symbols of `bit` and `byte`. Adding them later is compatible, unless `B` stops being the bel.
