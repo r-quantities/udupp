@@ -11,6 +11,7 @@ TEST("Symbols instead of names") {
     CHECK_EQ(text("3 kilogram meter^2/hour"), "3 kg m^2/h");
     CHECK_EQ(text("meter m^(1/2)"), "m^(3/2)");
     CHECK_EQ(text("dekameter"), "dam");
+    CHECK_EQ(text("km/hr"), "km/h");
     // Synonyms, points and their differences
     CHECK_EQ(text("celsius"), "\u00b0C");
     CHECK_EQ(text("delta_celsius"), "delta_\u00b0C");

@@ -61,6 +61,25 @@ In `def`, a number that divides takes the next factor with it, unlike in the XML
 
 A unit needs one of `def`, `base` or `constant`, and at least one name or symbol. The first ones are the preferred ones. An unknown key is an error.
 
+The units can be grouped in categories, with a name of your own in lower case. Then, all of them must be in one:
+
+```yaml
+format: 1
+
+units:
+  metric:
+  - names: meter
+    symbols: m
+    base: length
+
+  imperial:
+  - names: foot|feet
+    symbols: ft
+    def: 0.3048 m
+```
+
+The library does not use the category, but it is in the definition of each unit, for programs that list them.
+
 ## Syntax
 
 - UTF-8, with spaces and not tabs. Two levels of indentation.
@@ -81,5 +100,7 @@ Units can be in any order, because definitions may refer to units defined later.
 ## Built-in database
 
 It is `data/units.yaml`, in this same format. The library contains it, so the file is not needed to run a program. It derives from the database of UDUNITS-2, with some [differences](../data/DIFFERENCES.md).
+
+The category of its units is the file of UDUNITS-2 where they come from: `base` and `derived` for those of the SI, `accepted` for those accepted for use with the SI, and `common` for the rest.
 
 <!--! <div style="display:none">@subpage md_data_2DIFFERENCES</div> -->

@@ -1,5 +1,7 @@
 #include "check.hpp"
 
+#include <map>
+#include <string>
 #include <utility>
 
 using namespace test;
@@ -45,6 +47,28 @@ TEST("YAML with values in several lines") {
     CHECK_EQ(folded.lookup("b").entry->definition.def, "2 metre");
 }
 
+TEST("Categories in YAML") {
+    udu::System sys = udu::System::empty();
+    CHECK_EQ(
+        outcome(sys.try_load(head + "  metric:  # comment\n"
+                                    "  - names: meter\n    base: length\n"
+                                    "  - names: click\n    def: 1000 meter\n"
+                                    "\n  imperial:\n"
+                                    "  - names: foot|feet\n"
+                                    "    def: 0.3048 meter\n",
+                             "test")),
+        "ok");
+    auto category = [&](const char* name) {
+        return sys.lookup(name).entry->definition.category;
+    };
+    CHECK_EQ(category("meter"), "metric");
+    CHECK_EQ(category("click"), "metric");
+    CHECK_EQ(category("feet"), "imperial");
+    CHECK_EQ(outcome(sys.try_load(head + "  - names: b\n    def: 2\n", "test")),
+             "ok");
+    CHECK_EQ(category("b"), "");
+}
+
 TEST("Errors in YAML") {
     const std::pair<const char*, const char*> bad[] = {
         {"  - names: a\n    names: b\n", "test:4: duplicate key 'names'"},
@@ -79,6 +103,12 @@ TEST("Errors in YAML") {
         {"  - names: a\n    def: |\n",
          "test:4: a value cannot start with '|': use quotes"},
         {"units:\n", "test:3: duplicate key 'units'"},
+        {"  a:\n  - names: b\n    base: c\n  a:\n",
+         "test:6: duplicate key 'a'"},
+        {"  - names: b\n    base: c\n  a:\n",
+         "test:5: all the units must be in a category, or none"},
+        {"  a: b\n", "test:3: bad indentation"},
+        {" a:\n", "test:3: missing value"},
         {"---\n", "test:3: expected 'key: value'"},
         {"  - names: a\n",
          "test: The unit 'a' needs either a definition or a dimension."},
@@ -115,6 +145,19 @@ TEST("XML") {
         CHECK(load(cut) != "ok");
     CHECK_EQ(load("<!DOCTYPE a><unit-system/>"),
              "test:1: not supported in XML databases: '<!DOCTYPE'");
+}
+
+TEST("The units of the built-in database have a category") {
+    const udu::System sys;
+    std::map<std::string, int> count;
+    for (const udu::Entry& e : sys.entries())
+        ++count[e.definition.category];
+    CHECK_EQ(count.size(), std::size_t{4});
+    CHECK_EQ(count["base"], 7);
+    CHECK_EQ(count["derived"], 23);
+    CHECK(count["accepted"] > 0);
+    CHECK(count["common"] > 0);
+    CHECK_EQ(sys.lookup("hour").entry->definition.category, "accepted");
 }
 
 TEST("The units of the built-in database agree with each other") {

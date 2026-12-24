@@ -69,6 +69,7 @@ Here 100 V² are 20 dBV, and 20 dBV plus 6 dB are 26 dBV. The conversion between
 | `Da`, `dalton` | The same as `u` |
 | `Np`, `neper` | `2 ln(re 1)`, about 8.686 dB |
 | `M`, `molar` | `mol/L` |
+| `hr` as a name of `hour` | In UDUNITS-2 it is another symbol. As a name, like `sec`, it is replaced by `h` |
 | `Wh`, `watt_hour`, `Ah`, `ampere_hour` | With their prefixes: `kWh`, `mAh` |
 
 These are missing on purpose:

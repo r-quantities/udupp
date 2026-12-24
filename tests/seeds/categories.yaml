@@ -1,0 +1,9 @@
+!format: 1
+units:
+  metric:
+  - names: meter
+    symbols: m
+    base: length
+  imperial:
+  - names: foot|feet
+    def: 0.3048 m
