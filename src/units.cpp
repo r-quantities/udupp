@@ -366,3 +366,8 @@ Result<Unit> try_exp(Unit u, double base) {
 }
 
 }  // namespace udu
+
+std::size_t std::hash<udu::Unit>::operator()(udu::Unit u) const noexcept {
+    const udu::detail::Node* n = udu::detail::Access::node(u);
+    return std::hash<const void*>()(n ? n->canon : nullptr);
+}

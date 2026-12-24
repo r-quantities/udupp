@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -257,6 +258,9 @@ struct Coefficient {
 ///
 /// A unit has a meaning, which `==` compares, and an expression: how it is
 /// written, which same_expression() compares.
+///
+/// There is a `std::hash`, so units can be the keys of a `std::unordered_map`.
+/// As with `==`, those with the same meaning are the same key: J and N m.
 class UDUPP_API Unit {
 public:
     Unit() = default;  ///< null handle
@@ -731,3 +735,11 @@ private:
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif
+/// @cond
+template <>
+struct std::hash<udu::Unit> {
+    UDUPP_API std::size_t operator()(udu::Unit) const noexcept;
+};
+
+/// @endcond
+

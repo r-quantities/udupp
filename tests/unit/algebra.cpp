@@ -1,5 +1,7 @@
 #include "check.hpp"
 
+#include <unordered_map>
+
 using namespace test;
 
 TEST("Equality, products and quotients") {
@@ -86,6 +88,17 @@ TEST("Simplification") {
     CHECK_EQ(simple("km/m2"), "1000.000000 1/m");
     CHECK_EQ(simple("Hz/Bq"), "1.000000 1");
     CHECK_EQ(simple("degC"), "1.000000 degC");
+}
+
+TEST("Units as keys") {
+    std::unordered_map<udu::Unit, int> n;
+    for (const char* text : {"J", "N m", "kg m^2/s^2", "m", "1000 mm", "K"})
+        ++n[u(text)];
+    ++n[udu::Unit()];
+    CHECK_EQ(n.size(), 4u);
+    CHECK_EQ(n[u("W s")], 3);
+    CHECK_EQ(n[u("m")], 2);
+    CHECK_EQ(n[udu::Unit()], 1);
 }
 
 TEST("Relations") {
