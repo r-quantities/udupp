@@ -385,3 +385,12 @@ It can also write exponents without `^`, and put quotes around each symbol. Not 
 ## Threads
 
 The `const` functions of a `System`, and everything that takes units, can be called from several threads at once. Changes to the definitions are safe too: they happen one at a time, and the units that exist keep their meaning.
+
+## Memory
+
+A `System` keeps every unit that it has made until it is destroyed. That is why a `Unit` is only a pointer, and why reading the same text again is fast. The price is that its memory grows with each different text, by about 1 kB, and with each change of the definitions, by some tens of kB with the built-in database.
+
+A program that reads a few thousand different units does not notice it. There are two cases to think about:
+
+- **Texts that come from outside**, without a limit. Use a system only for them, and replace it from time to time. The units of the old one are not valid any more, so keep their `str()`.
+- **Many new units.** One call to `install()` with all of them changes the definitions once.

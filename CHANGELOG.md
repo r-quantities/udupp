@@ -12,4 +12,14 @@ To need a newer compiler counts as something added, never as a correction. The o
 
 ## 0.1.0 (in development)
 
-First version.
+First version:
+
+- a strict [grammar](docs/grammar.md), with the position of the errors;
+- exact magnitudes and rational exponents;
+- conversion of values and arrays, also with offsets, dates and logarithms;
+- sums, comparisons, products and simplification;
+- arrays with one unit per element;
+- definitions that are added, changed and removed at run time, from YAML or from the XML of UDUNITS-2;
+- a [database](data/DIFFERENCES.md) with the units of UDUNITS-2 and others, reviewed against their sources;
+- the program [`udu`](docs/command-line.md);
+- a [replacement](docs/udunits2.md) of the library of UDUNITS-2.

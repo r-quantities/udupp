@@ -1,6 +1,6 @@
 # Validation
 
-What was checked during the design, and how fast the result is. The tests that remain in the repository are run by `ctest`; the comparisons with udunits2 were programs of a single use. The reference is its development branch (38bd5bd), with the same XML loaded in both.
+What was checked during the design, and how fast the result is. The tests that remain in the repository are run by `ctest`; the comparisons with udunits2 were programs of a single use. The reference is its development branch (38bd5bd), with the same XML loaded in both, except where the answers changed with the [review of the database](database.md#5-contents), which came later.
 
 ## 1. Against udunits2
 
@@ -29,7 +29,7 @@ Differences that remain:
 
 ## 3. Robustness
 
-- The [C interface of udunits2](../udunits2.md) passes the tests of udunits2 2.2.28 without exceptions (37 tests, 864 checks). It was also compared with the original library by programs compiled once and run with both. All the identifiers and definitions of the database (848 texts) are written equally in the 12 formats, except two that are different on purpose. Of the 441 cases of the grammar, none is accepted by both with a different meaning. 50,000 dates are encoded and decoded equally from the year -4712. The R package RNetCDF and the program `udunits2` work with it. So does the version of the R package `units` that uses udunits2 (1.1-0): of about 1000 checks, three give another result, because of the documented differences with logarithms and rounding.
+- The [C interface of udunits2](../udunits2.md) passes the tests of udunits2 2.2.28 without exceptions (37 tests, 864 checks). It was also compared with the original library by programs compiled once and run with both. With the values of udunits2, before the review of the database, all its identifiers and definitions (848 texts) were written equally in the 12 formats, except two that are different on purpose, and none of the 441 cases of the grammar was accepted by both with a different meaning. 50,000 dates are encoded and decoded equally from the year -4712. The R package RNetCDF and the program `udunits2` work with it. So does the version of the R package `units` that uses udunits2 (1.1-0): of about 1000 checks, three give another result, because of the documented differences with logarithms and rounding.
 - The tests are clean with the sanitizers of addresses, undefined behaviour and threads.
 - The fuzzer (`UDUPP_FUZZ`) reads units and databases, and checks that what is accepted can be written and read back. Over a million inputs in total; the bugs that it found are fixed.
 - GCC and Clang on Linux, also with the oldest versions that are supported: GCC 10, and Clang 14 with libc++ 11. Each change is also tested on macOS and on Windows, with Visual Studio and with MinGW-w64.

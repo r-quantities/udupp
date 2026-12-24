@@ -643,6 +643,9 @@ struct Redefined {
 /// once, except for moving and destroying it. A copy is not possible; a move
 /// keeps the units valid.
 ///
+/// Its memory is only freed when it is destroyed, so it grows with each new
+/// text or unit, and with each change of the definitions.
+///
 /// The functions that change definitions are all or nothing. What can be read
 /// already, prefixed units included, keeps its meaning: to define it again with
 /// the same meaning has no effect, and with another one is an error
@@ -732,9 +735,6 @@ private:
 
 }  // namespace udu
 
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
 /// @cond
 template <>
 struct std::hash<udu::Unit> {
@@ -743,3 +743,6 @@ struct std::hash<udu::Unit> {
 
 /// @endcond
 
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif

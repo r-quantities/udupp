@@ -28,7 +28,7 @@ Programs can also build a system, or change one, with `ut_new_base_unit`, `ut_ma
 
 ## Differences
 
-Units that both libraries accept have the same meaning, with one exception: years with five digits, such as `12345-01-01`, which the original reads as 1234. Otherwise, the layer follows the original: the format of the texts, the encodings, the reciprocal conversions and the status of the errors.
+With the same database, units that both libraries accept have the same meaning, with one exception: years with five digits, such as `12345-01-01`, which the original reads as 1234. The database inside the library has other values for some units, such as `eV` and `gallon`, and reads `nmi` as a nautical mile: see its [differences](../data/DIFFERENCES.md). Otherwise, the layer follows the original: the format of the texts, the encodings, the reciprocal conversions and the status of the errors.
 
 **Dates.** The library of udu++ is strict, but the layer also accepts the old forms, which are common in files: `days since 19700101T1200`, `days since 1970`, `days since 1-1-1 0`, `days since -4712-01-01`, year 0 as year 1, and `after`, `from`, `ref` and `@` instead of `since`.
 
