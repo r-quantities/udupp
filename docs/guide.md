@@ -82,9 +82,16 @@ with_symbols(sys.parse("degC")).str();    // -> °C
 with_symbols(sys.parse("fortnight")).str();  // -> fortnight
 ```
 
-A unit without a symbol keeps its name, as the last one. There is no function for the opposite, from symbols to names.
+`with_names()` does the opposite, with names in singular:
 
-`with_symbols()` changes how each factor is written, and `named()`, described [below](#si-units), replaces the whole unit by another one: `N m` stays as it is with the first, and is `J` with the second.
+```cpp
+with_names(sys.parse("km/s")).str();      // -> kilometer/second
+with_names(sys.parse("dBm")).str();       // -> dBm
+```
+
+What a unit does not have cannot be used: `fortnight` has no symbol, and `dBm` has no name.
+
+`with_symbols()` and `with_names()` change how each factor is written, and `named()`, described [below](#si-units), replaces the whole unit by another one: `N m` stays as it is with `with_symbols()`, and is `J` with `named()`.
 
 ## Conversions
 

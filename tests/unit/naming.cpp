@@ -27,6 +27,45 @@ TEST("Symbols instead of names") {
     CHECK(!with_symbols(udu::Unit()));
 }
 
+TEST("Names instead of symbols") {
+    udu::System sys;
+    auto text = [&](const char* s) {
+        return with_names(sys.parse(s)).str();
+    };
+    CHECK_EQ(text("km/s"), "kilometer/second");
+    CHECK_EQ(text("3 kg m^2/h"), "3 kilogram meter^2/hour");
+    CHECK_EQ(text("metre m^(1/2)"), "meter^(1/2) metre");
+    CHECK_EQ(text("\u00b5m"), "micrometer");
+    CHECK_EQ(text("kmetre"), "kilometre");
+    CHECK_EQ(text("delta_\u00b0C"), "delta_degree_Celsius");
+    CHECK_EQ(text("J/\u00b0C"), "joule/degree_Celsius");
+    // Nothing to change
+    CHECK_EQ(text("kilometres"), "kilometres");
+    CHECK_EQ(text("dBm"), "dBm");
+    CHECK_EQ(text("1"), "1");
+    CHECK_EQ(text("d since 1970-01-01"), sys.parse("d since 1970-01-01").str());
+    CHECK(!with_names(udu::Unit()));
+}
+
+TEST("From symbols to names and back") {
+    udu::System sys;
+    int wrong = 0;
+    for (const udu::Entry& e : sys.entries())
+        for (const char* prefix : {"", "k", "micro"})
+            for (std::string s : e.definition.symbols) {
+                const auto u = sys.try_parse(prefix + s);
+                if (!u)
+                    continue;
+                const udu::Unit symbol = with_symbols(*u);
+                const udu::Unit name = with_names(symbol);
+                if (name != *u || !same_expression(with_names(name), name)) {
+                    std::cerr << prefix + s << ": " << name.str() << '\n';
+                    ++wrong;
+                }
+            }
+    CHECK_EQ(wrong, 0);
+}
+
 TEST("A symbol with another meaning") {
     udu::System sys;
     udu::Unit metre = sys.parse("metre");

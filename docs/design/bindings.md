@@ -27,7 +27,7 @@ The values, an integer for each one, and the distinct units as text, like a fact
 
 Almost everything is a call to the library and a change of types. What is left is about R: missing values, attributes, recycling and encodings. **Text must be converted to UTF-8 on the way in, and marked as such on the way out**; the usual converters of Rcpp do neither.
 
-Bindings that found themselves doing more than that led to new functions here: `simplify()`, `named()`, `with_symbols()`, `try_log()`, `try_exp()`, `normalize()`, `numerator()` and `denominator()`, powers with a `double`, and `install()` and `remove()`.
+Bindings that found themselves doing more than that led to new functions here: `simplify()`, `named()`, `with_symbols()`, `with_names()`, `try_log()`, `try_exp()`, `normalize()`, `numerator()` and `denominator()`, powers with a `double`, and `install()` and `remove()`.
 
 To simplify a result and scale its values, use a converter from the full unit to the simplified one: it divides when that is exact.
 

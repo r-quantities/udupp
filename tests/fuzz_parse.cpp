@@ -66,6 +66,7 @@ extern "C" int LLVMFuzzerTestOneInput(const unsigned char* data,
     require(again && same_expression(*again, *u),
             "round trip of '" + text + "' as '" + shown + "'");
     require(with_symbols(*u) == *u, "symbols keep the meaning");
+    require(with_names(*u) == *u, "names keep the meaning");
     require(named(*u) == *u, "a named unit has the same meaning");
     for (double base : {2.0, 10.0, 3.0}) {
         auto level = try_log(*u, base);

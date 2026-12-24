@@ -12,6 +12,8 @@ To need a newer compiler counts as something added, never as a correction. The o
 
 ## 0.1.1 (in development)
 
+- New function `with_names()`, the opposite of `with_symbols()`.
+
 ## 0.1.0 (2026-12-24)
 
 First version:

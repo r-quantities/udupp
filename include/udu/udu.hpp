@@ -364,6 +364,10 @@ UDUPP_API Unit simplify(Unit);
 /// stays as it is.
 UDUPP_API Unit with_symbols(Unit);
 
+/// The opposite: written with names instead of symbols, kilometer/second for
+/// km/s. Names are in singular, and a unit without one keeps its symbol: dBm.
+UDUPP_API Unit with_names(Unit);
+
 /// J for kg m^2/s^2: the first unit with a symbol in the present definitions
 /// that means the same, without prefixes. The same unit if there is none.
 UDUPP_API Unit named(Unit);
